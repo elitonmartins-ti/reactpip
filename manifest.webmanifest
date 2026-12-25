@@ -1,0 +1,20 @@
+{
+  "background_color": "#000000",
+  "description": "Vídeo editado ao fundo e seu rosto no canto, para narrar por cima e postar no TikTok.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "ReactPIP — Narre por cima do vídeo",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "ReactPIP",
+  "start_url": "./index.html",
+  "theme_color": "#000000"
+}

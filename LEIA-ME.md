@@ -1,0 +1,62 @@
+# ReactPIP v2 — Narre por cima do seu vídeo
+
+Vídeo já editado ao fundo em tela cheia + seu rosto ao vivo no canto
+(círculo, arredondado ou quadrado), para gravar a narração e postar no TikTok.
+Tudo roda no próprio celular: nenhum vídeo é enviado para servidor.
+
+## Como usar no celular como app (recomendado)
+
+O navegador só libera câmera/microfone em endereço **https**. Por isso o app
+precisa estar hospedado uma única vez; depois de instalado, ele abre da tela
+inicial como qualquer app e funciona até offline.
+
+Opções gratuitas (sem depender de créditos):
+
+1. **Cloudflare Pages** — dash.cloudflare.com → Workers & Pages → Create →
+   Pages → Upload assets → arraste esta pasta (ou o ZIP). Gera um endereço
+   `https://reactpip.pages.dev` (ou parecido).
+2. **GitHub Pages** — crie um repositório, suba os arquivos desta pasta e
+   ative Settings → Pages → Branch `main`.
+3. **Netlify Drop** — app.netlify.com/drop e arraste a pasta (foi o que você
+   usou; consome os créditos da conta).
+
+Depois de abrir o endereço https no Chrome do celular:
+menu ⋮ → **Instalar app** (ou toque no botão de instalar no topo do ReactPIP).
+Ele ganha ícone na tela inicial, abre em tela cheia e o cache offline passa a
+funcionar. A partir daí, não precisa mais abrir o site.
+
+> Abrir o `index.html` direto da pasta de Downloads **não** libera a câmera
+> (o Android trata arquivo local como não seguro). Por isso a hospedagem
+> https uma vez é o caminho.
+
+## Arquivos
+
+- `index.html` — o app inteiro (interface + lógica).
+- `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
+- `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v2
+
+- **Botão Limpar** (lixeira no topo): volta para a tela inicial, desliga a
+  câmera, apaga vídeo/imagem e restaura todas as configurações — sem refresh.
+  Depois de gravar, "Gravar outro" faz o mesmo.
+- **Logotipo e símbolo próprios** + ícone de app instalável (PWA) com offline.
+- **Tela inicial** explicando o app, com botões grandes de escolher mídia.
+- **Tela de resultado**: assistir à gravação, **Compartilhar** direto para
+  TikTok/CapCut/WhatsApp (folha de compartilhamento do Android) ou Baixar.
+- **Contagem regressiva de 3s** antes de gravar (ligável/desligável).
+- **Baixar o som do vídeo enquanto você fala** (ducking automático).
+- **Medidor de microfone** e cronômetro de gravação na tela.
+- **Guia do TikTok**: mostra onde ficam botões e legenda (não entra no vídeo).
+- **Pinça com dois dedos** para redimensionar o rosto; toque duplo volta ao
+  canto inferior esquerdo; botões de canto nos Ajustes finos.
+- Formas: círculo, arredondado e quadrado; borda com 5 cores.
+- Fundo **inteiro** (com barras) ou **preencher** (corta as laterais).
+- Gravar **do início** ou **do ponto atual** da barra.
+- Botões claros: **Completar** (encerra a narração e o vídeo roda até o fim
+  sem a sua voz) e **Salvar** (para na hora).
+- Qualidade 720×1280 ou 1080×1920; espelho ligável/desligável.
+- Anotações de narração que não aparecem no vídeo.
+- Correções: permite escolher o mesmo arquivo de novo, libera a memória dos
+  vídeos trocados e desliga a câmera ao limpar.

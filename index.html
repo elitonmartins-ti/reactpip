@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ReactPIP">
+<title>ReactPIP — Narre por cima do vídeo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/png">
+<link rel="apple-touch-icon" href="logo.svg">
+<style>
+:root{--yellow:#ffd60a;--yellow2:#ffb703;--red:#fe2c55;--glass:rgba(18,18,18,.55);--glass2:rgba(255,255,255,.14);
+--text:#fff;--muted:rgba(255,255,255,.72)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000}
+body{color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100dvh;overflow:hidden}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:disabled{opacity:.35}
+button:active:not(:disabled),label.btn:active{transform:scale(.93)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+#wrap{position:relative;height:100dvh;width:min(100vw,56.25dvh)}
+canvas{width:100%;height:100%;background:#000;touch-action:none;display:block}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:28px;
+background:radial-gradient(90% 55% at 50% 32%,#2a2405 0%,#000 62%)}
+#empty img{width:88px;height:88px;border-radius:24px;box-shadow:0 10px 34px rgba(255,214,10,.22)}
+#empty h2{margin:6px 0 0;font-size:23px;line-height:1.2}
+#empty h2 span{color:var(--yellow)}
+#empty p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;max-width:290px}
+#empty .cta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+#count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:800;color:var(--yellow);
+text-shadow:0 8px 34px rgba(0,0,0,.8);pointer-events:none;z-index:6}
+#recdot{position:absolute;top:calc(64px + env(safe-area-inset-top));left:14px;display:none;align-items:center;gap:7px;background:rgba(0,0,0,.6);
+padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;z-index:5}
+#recdot i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#micwrap{position:absolute;top:calc(64px + env(safe-area-inset-top));right:14px;display:none;align-items:center;gap:7px;background:rgba(0,0,0,.6);padding:7px 11px;border-radius:999px;z-index:5}
+#micbar{width:52px;height:6px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+#micfill{height:100%;width:0%;background:linear-gradient(90deg,var(--yellow),var(--red));transition:width .07s linear}
+
+/* topo transparente sobre o vídeo */
+#top{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;gap:9px;
+padding:calc(10px + env(safe-area-inset-top)) 14px 22px;background:linear-gradient(180deg,rgba(0,0,0,.72),transparent);pointer-events:none}
+#top>*{pointer-events:auto}
+.logo{width:34px;height:34px;border-radius:10px}
+#brand h1{font-size:16px;margin:0;font-weight:800;line-height:1;text-shadow:0 2px 10px #000}
+#brand h1 span{color:var(--yellow)}
+#status{margin-left:auto;font-size:12px;color:#fff;background:var(--glass);backdrop-filter:blur(8px);padding:6px 11px;border-radius:999px;
+max-width:44%;text-align:center;line-height:1.25}
+#status.rec{color:#ff8fa5;font-weight:700}
+#status.ok{color:var(--yellow)}
+.glassbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--glass);backdrop-filter:blur(8px);color:#fff;
+display:flex;align-items:center;justify-content:center;flex:none}
+.glassbtn.on{background:var(--yellow);color:#000}
+
+/* barra lateral estilo TikTok */
+#rail{position:fixed;right:12px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:16px;align-items:center}
+.railbtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font-size:10.5px;font-weight:600;
+text-shadow:0 2px 8px #000;padding:0}
+.railbtn .circ{width:48px;height:48px;border-radius:50%;background:var(--glass);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
+.railbtn.on .circ{background:var(--yellow);color:#000}
+.railbtn:active .circ{transform:scale(.92)}
+
+/* barra inferior */
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:26px 16px calc(14px + env(safe-area-inset-bottom));
+background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:9px}
+.time{font-size:11.5px;color:var(--muted);min-width:34px;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:5px;background:rgba(255,255,255,.32);outline:none;flex:1;min-width:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--yellow);border:0;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--yellow);border:0}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:14px}
+button.btn,label.btn{background:var(--glass);backdrop-filter:blur(8px);color:#fff;border:0;border-radius:999px;height:46px;min-width:46px;
+padding:0 16px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:700;transition:transform .08s}
+button.btn.primary,label.btn.primary{background:var(--yellow);color:#000}
+button.main{background:var(--red);width:68px;height:68px;border-radius:50%;padding:0;border:4px solid #fff;
+display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 26px rgba(254,44,85,.5)}
+button.main svg{width:27px;height:27px}
+button.main.live{background:#fff;color:var(--red)}
+input[type=file]{display:none}
+#finish,#stop{display:none}
+body.recording #finish,body.recording #stop{display:flex}
+
+/* folha de configurações (engrenagem) */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9;opacity:0;pointer-events:none;transition:.25s}
+#scrim.open{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#101010;border-radius:24px 24px 0 0;
+padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.3,.9,.3,1);
+max-height:78dvh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.7)}
+#sheet.open{transform:translateY(0)}
+#sheet .grab{width:44px;height:5px;border-radius:4px;background:rgba(255,255,255,.3);margin:2px auto 12px}
+#sheet h3{margin:14px 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+#sheet h3:first-of-type{margin-top:2px}
+.lbl{font-size:12.5px;color:var(--muted);min-width:46px;font-weight:600}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:#1e1e1e;color:#ddd;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600}
+.chip.on{background:var(--yellow);color:#000;border-color:var(--yellow)}
+.swatches{display:flex;gap:9px;align-items:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.3);padding:0}
+.sw.on{border-color:var(--yellow);transform:scale(1.16)}
+textarea{width:100%;background:#1a1a1a;border:1px solid rgba(255,255,255,.12);border-radius:14px;color:#fff;
+font-family:inherit;font-size:13.5px;padding:11px;resize:vertical;min-height:54px}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.sheetrow{display:flex;align-items:center;gap:9px;margin:9px 0}
+
+/* resultado */
+#result{position:fixed;inset:0;background:rgba(0,0,0,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:18px;z-index:20}
+#result video{max-height:66dvh;max-width:100%;aspect-ratio:9/16;border-radius:18px;background:#000}
+#result h2{margin:0;font-size:19px}
+#result h2 span{color:var(--yellow)}
+#result .acts{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+background:var(--yellow);color:#000;font-size:13px;font-weight:700;padding:11px 17px;border-radius:999px;opacity:0;pointer-events:none;
+transition:.25s;z-index:30;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="wrap">
+    <canvas id="c" width="1080" height="1920"></canvas>
+    <div id="empty">
+      <img src="logo.svg" alt="">
+      <h2>Seu vídeo ao fundo,<br><span>seu rosto no canto</span></h2>
+      <p>Escolha o vídeo já editado, posicione seu rosto e grave a narração por cima. Sem fundo verde, sem outro editor.</p>
+      <div class="cta">
+        <label class="btn primary"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg>Escolher vídeo<input type="file" id="fileVideo2" accept="video/*"></label>
+        <label class="btn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Imagem<input type="file" id="fileImage2" accept="image/*"></label>
+      </div>
+    </div>
+    <div id="recdot"><i></i><span id="rectime">0:00</span></div>
+    <div id="micwrap"><svg viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><div id="micbar"><div id="micfill"></div></div></div>
+    <div id="count"></div>
+  </div>
+</div>
+
+<div id="top">
+  <img class="logo" src="logo.svg" alt="ReactPIP">
+  <div id="brand"><h1>React<span>PIP</span></h1></div>
+  <div id="status">Escolha um vídeo</div>
+  <button class="glassbtn" id="installBtn" title="Instalar o app" style="display:none">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+  </button>
+  <button class="glassbtn" id="clearBtn" title="Limpar e recomeçar">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6"/></svg>
+  </button>
+</div>
+
+<div id="rail">
+  <button class="railbtn" id="guideBtn"><span class="circ"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M15 8h4M15 12h4M15 16h4"/></svg></span>Guia</button>
+  <label class="railbtn"><span class="circ"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg></span>Vídeo<input type="file" id="fileVideo" accept="video/*"></label>
+  <label class="railbtn"><span class="circ"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></span>Imagem<input type="file" id="fileImage" accept="image/*"></label>
+  <button class="railbtn" id="gearBtn"><span class="circ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.01a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55h.01a1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.01a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg></span>Ajustes</button>
+</div>
+
+<div id="bottom">
+  <div class="row">
+    <span class="time" id="tcur">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0" disabled aria-label="Posição do vídeo">
+    <span class="time" id="tdur" style="text-align:right">0:00</span>
+  </div>
+  <div class="ctrls">
+    <button class="btn" id="play" disabled title="Prévia"><svg id="playIcon" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
+    <button class="main" id="rec" disabled title="Gravar"><svg id="recIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="currentColor" stroke="none"/></svg></button>
+    <button class="btn" id="finish" disabled title="Encerrar a narração e completar o vídeo sem a sua voz"><span id="finishTxt">Completar</span></button>
+    <button class="btn primary" id="stop" disabled title="Parar e salvar agora">Salvar</button>
+  </div>
+</div>
+
+<div id="scrim"></div>
+<div id="sheet">
+  <div class="grab"></div>
+  <h3>Formato do rosto</h3>
+  <div class="chips" id="shapeChips">
+    <button class="chip" data-shape="circle">● Círculo</button>
+    <button class="chip on" data-shape="rounded">▢ Arredondado</button>
+    <button class="chip" data-shape="square">■ Quadrado</button>
+    <button class="chip" id="borderChip">Borda</button>
+    <button class="chip" id="fitChip">Fundo: inteiro</button>
+  </div>
+  <div class="sheetrow"><span class="lbl">Tamanho</span>
+    <input type="range" id="size" min="15" max="60" value="30" aria-label="Tamanho do rosto">
+    <span class="time" id="sizeVal" style="text-align:right">30%</span></div>
+  <div class="sheetrow"><span class="lbl">Canto</span>
+    <div class="chips">
+      <button class="chip corner" data-corner="bl">↙ Inferior esq.</button>
+      <button class="chip corner" data-corner="br">↘ Inferior dir.</button>
+      <button class="chip corner" data-corner="tl">↖ Superior esq.</button>
+      <button class="chip corner" data-corner="tr">↗ Superior dir.</button>
+    </div></div>
+  <div class="sheetrow"><span class="lbl">Borda</span>
+    <div class="swatches" id="swatches">
+      <button class="sw on" data-color="#ffffff" style="background:#fff" aria-label="Borda branca"></button>
+      <button class="sw" data-color="#ffd60a" style="background:#ffd60a" aria-label="Borda amarela"></button>
+      <button class="sw" data-color="#111111" style="background:#111" aria-label="Borda preta"></button>
+      <button class="sw" data-color="#fe2c55" style="background:#fe2c55" aria-label="Borda rosa"></button>
+      <button class="sw" data-color="#25d0ee" style="background:#25d0ee" aria-label="Borda ciano"></button>
+    </div></div>
+  <h3>Áudio</h3>
+  <div class="sheetrow"><span class="lbl">Vídeo</span><input type="range" id="volBg" min="0" max="200" value="100" aria-label="Volume do vídeo"><span class="time" id="volBgVal">100%</span></div>
+  <div class="sheetrow"><span class="lbl">Voz</span><input type="range" id="volMic" min="0" max="300" value="150" aria-label="Volume da voz"><span class="time" id="volMicVal">150%</span></div>
+  <div class="chips">
+    <button class="chip on" id="duckChip">Baixar vídeo ao falar</button>
+    <button class="chip on" id="countChip">Contagem 3s</button>
+    <button class="chip on" id="mirrorChip">Espelho</button>
+    <button class="chip" id="startChip">Gravar do ponto atual</button>
+  </div>
+  <h3>Qualidade</h3>
+  <div class="chips" id="qualityChips">
+    <button class="chip" data-q="720">720 × 1280</button>
+    <button class="chip on" data-q="1080">1080 × 1920</button>
+  </div>
+  <h3>Anotações</h3>
+  <textarea id="notes" placeholder="Anotações para a narração (não aparecem no vídeo)…"></textarea>
+  <p class="hint">Arraste o rosto com o dedo para posicionar e use dois dedos (pinça) para mudar o tamanho. Toque duas vezes no rosto para voltar ao canto inferior esquerdo. A guia do TikTok e as anotações <b>não</b> entram na gravação.</p>
+</div>
+
+<div id="result">
+  <h2>Gravação <span>pronta</span> 🎬</h2>
+  <video id="resultVideo" controls playsinline></video>
+  <div class="acts">
+    <button class="btn primary" id="shareBtn"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.7 10.7l6.6-3.4M8.7 13.3l6.6 3.4"/></svg>Compartilhar</button>
+    <button class="btn" id="downloadBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Baixar</button>
+    <button class="btn" id="againBtn">Gravar outro</button>
+    <button class="btn" id="closeResultBtn">Voltar</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<video id="bg" playsinline style="display:none"></video>
+<video id="cam" playsinline muted style="display:none"></video>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d');
+const bg = $('bg'), cam = $('cam');
+const statusEl = $('status'), seek = $('seek'), tcur = $('tcur'), tdur = $('tdur');
+const btnRec = $('rec'), btnStop = $('stop'), btnFinish = $('finish'), btnPlay = $('play');
+
+const DEFAULTS = { shape:'rounded', border:false, borderColor:'#ffffff', sizePct:30,
+  fit:'contain', guide:false, countdown:true, duck:true, mirror:true,
+  fromCurrent:false, quality:1080, volBg:100, volMic:150 };
+let cfg = { ...DEFAULTS };
+let W = 1080, H = 1920;
+const margin = () => Math.round(W * 0.037);
+let pip = { x:0, y:0 };
+
+let mode = null;              // 'video' | 'image'
+let bgImg = null, bgUrl = null, imgUrl = null;
+let imgStart = 0, imgElapsed = 0, imgRunning = false;
+let camStream = null, recorder = null, chunks = [];
+let recording = false, paused = false, finishing = false, seeking = false;
+let wakeLock = null, recStartedAt = 0, recPausedTotal = 0, pauseStartedAt = 0;
+let resultBlob = null, resultUrl = null, resultName = '';
+
+const ICON_REC   = '<circle cx="12" cy="12" r="6.5" fill="currentColor" stroke="none"/>';
+const ICON_PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>';
+const ICON_PLAY  = '<path d="M7 5l12 7-12 7z" fill="currentColor"/>';
+
+function fmt(s){ if(!isFinite(s)||s<0) return '0:00'; const m=Math.floor(s/60),r=Math.floor(s%60); return m+':'+String(r).padStart(2,'0'); }
+function setStatus(t, cls){ statusEl.textContent=t; statusEl.className=cls||''; }
+let toastTimer=null;
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
+
+/* ---------------- PIP: tamanho, posição, cantos ---------------- */
+function pipSize(){
+  const bw = Math.round(W * cfg.sizePct/100);
+  const bh = cfg.shape==='circle' ? bw : Math.round(bw*4/3);
+  return {bw,bh};
+}
+function clampPip(){
+  const {bw,bh}=pipSize(), m=margin();
+  pip.x=Math.min(Math.max(pip.x,m),W-bw-m);
+  pip.y=Math.min(Math.max(pip.y,m),H-bh-m);
+}
+function snapCorner(c){
+  const {bw,bh}=pipSize(), m=margin(), lift=Math.round(H*0.062); // acima da legenda do TikTok
+  pip.x = c.endsWith('l') ? m : W-bw-m;
+  pip.y = c.startsWith('t') ? m : H-bh-m-lift;
+}
+snapCorner('bl');
+
+/* ---------------- desenho ---------------- */
+function drawCover(src,sw0,sh0,x,y,w,h){
+  if(!sw0||!sh0) return;
+  const s=Math.max(w/sw0,h/sh0), sw=w/s, sh=h/s;
+  ctx.drawImage(src,(sw0-sw)/2,(sh0-sh)/2,sw,sh,x,y,w,h);
+}
+function drawContain(src,sw0,sh0,x,y,w,h){
+  if(!sw0||!sh0) return;
+  const s=Math.min(w/sw0,h/sh0), dw=sw0*s, dh=sh0*s;
+  ctx.drawImage(src,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+}
+function pipPath(x,y,bw,bh){
+  ctx.beginPath();
+  if(cfg.shape==='circle') ctx.arc(x+bw/2,y+bh/2,bw/2,0,Math.PI*2);
+  else if(cfg.shape==='square') ctx.rect(x,y,bw,bh);
+  else ctx.roundRect(x,y,bw,bh,Math.round(bw*0.09));
+}
+function drawGuide(){
+  // Áreas que o TikTok cobre (botões à direita, legenda embaixo) — só prévia, não grava.
+  ctx.save();
+  ctx.fillStyle='rgba(255,214,10,.18)';
+  ctx.fillRect(W*0.86,H*0.42,W*0.14,H*0.46);       // coluna de botões
+  ctx.fillRect(0,H*0.86,W*0.82,H*0.14);            // legenda/descrição
+  ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.setLineDash([14,10]); ctx.lineWidth=3;
+  ctx.strokeRect(W*0.86,H*0.42,W*0.14,H*0.46);
+  ctx.strokeRect(0,H*0.86,W*0.82,H*0.14);
+  ctx.setLineDash([]); ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.font=`600 ${Math.round(W*0.026)}px system-ui`;
+  ctx.fillText('botões',W*0.875,H*0.45);
+  ctx.fillText('legenda do TikTok',W*0.04,H*0.895);
+  ctx.restore();
+}
+function frame(){
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  const draw = cfg.fit==='cover' ? drawCover : drawContain;
+  if(mode==='video') draw(bg,bg.videoWidth,bg.videoHeight,0,0,W,H);
+  else if(mode==='image'&&bgImg) draw(bgImg,bgImg.naturalWidth,bgImg.naturalHeight,0,0,W,H);
+
+  if(camStream&&cam.videoWidth){
+    clampPip();
+    const {bw,bh}=pipSize(), x=pip.x, y=pip.y;
+    ctx.save(); pipPath(x,y,bw,bh); ctx.clip();
+    if(cfg.mirror){ ctx.translate(x*2+bw,0); ctx.scale(-1,1); }
+    drawCover(cam,cam.videoWidth,cam.videoHeight,x,y,bw,bh);
+    ctx.restore();
+    if(cfg.border){
+      pipPath(x,y,bw,bh);
+      ctx.lineWidth=Math.max(4,Math.round(W*0.0075));
+      ctx.strokeStyle=cfg.borderColor; ctx.stroke();
+    }
+  }
+  if(cfg.guide && !recording) drawGuide();
+  updateTime(); updateMic(); applyDucking();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------------- arrastar + pinça + toque duplo ---------------- */
+const pointers=new Map(); let dragDX=0,dragDY=0,pinchDist=0,pinchSize=30,lastTap=0;
+function toCanvas(ev){ const r=canvas.getBoundingClientRect();
+  return {x:(ev.clientX-r.left)/r.width*W, y:(ev.clientY-r.top)/r.height*H}; }
+canvas.addEventListener('pointerdown',ev=>{
+  if(!camStream) return;
+  canvas.setPointerCapture(ev.pointerId);
+  pointers.set(ev.pointerId,toCanvas(ev));
+  if(pointers.size===1){
+    const p=toCanvas(ev),{bw,bh}=pipSize();
+    if(p.x>=pip.x&&p.x<=pip.x+bw&&p.y>=pip.y&&p.y<=pip.y+bh){
+      dragDX=p.x-pip.x; dragDY=p.y-pip.y;
+      const now=performance.now();
+      if(now-lastTap<320){ snapCorner('bl'); toast('Rosto de volta ao canto inferior esquerdo'); }
+      lastTap=now;
+    } else { dragDX=null; }
+  } else if(pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    pinchDist=Math.hypot(a.x-b.x,a.y-b.y); pinchSize=cfg.sizePct; dragDX=null;
+  }
+});
+canvas.addEventListener('pointermove',ev=>{
+  if(!pointers.has(ev.pointerId)) return;
+  pointers.set(ev.pointerId,toCanvas(ev));
+  if(pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchDist>0) setSize(Math.round(pinchSize*d/pinchDist));
+  } else if(dragDX!==null&&dragDX!==undefined){
+    const p=toCanvas(ev); pip.x=p.x-dragDX; pip.y=p.y-dragDY; clampPip();
+  }
+});
+const endPointer=ev=>{ pointers.delete(ev.pointerId); if(pointers.size<2) pinchDist=0; };
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
+
+/* ---------------- tempo ---------------- */
+function curTime(){
+  if(mode==='video') return bg.currentTime;
+  if(mode==='image') return imgElapsed+(imgRunning?(performance.now()-imgStart)/1000:0);
+  return 0;
+}
+function updateTime(){
+  if(!seeking){
+    if(mode==='video'&&bg.duration){ seek.value=Math.round(bg.currentTime/bg.duration*1000); tcur.textContent=fmt(bg.currentTime); }
+    else if(mode==='image') tcur.textContent=fmt(curTime());
+  }
+  if(recording){
+    const el=(performance.now()-recStartedAt-recPausedTotal-(paused?performance.now()-pauseStartedAt:0))/1000;
+    $('rectime').textContent=fmt(el);
+  }
+}
+seek.addEventListener('input',()=>{
+  if(recording||mode!=='video'||!bg.duration) return;
+  seeking=true; bg.currentTime=bg.duration*seek.value/1000; tcur.textContent=fmt(bg.currentTime);
+});
+seek.addEventListener('change',()=>{ seeking=false; });
+
+/* ---------------- carregar mídia ---------------- */
+async function loadVideo(file){
+  if(!file) return;
+  if(bgUrl) URL.revokeObjectURL(bgUrl);
+  mode='video'; bgImg=null;
+  bgUrl=URL.createObjectURL(file);
+  bg.src=bgUrl; bg.load();
+  bg.onloadeddata=()=>{ bg.currentTime=0.05; tdur.textContent=fmt(bg.duration); };
+  seek.disabled=false; btnPlay.disabled=false;
+  $('empty').style.display='none';
+  setStatus('Vídeo carregado. Ligando a câmera…');
+  await prepareCamera();
+}
+async function loadImage(file){
+  if(!file) return;
+  if(imgUrl) URL.revokeObjectURL(imgUrl);
+  mode='image'; bg.removeAttribute('src'); bg.load();
+  imgUrl=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{ bgImg=img; };
+  img.src=imgUrl;
+  imgElapsed=0; imgRunning=false;
+  seek.disabled=true; seek.value=0; tdur.textContent='--'; btnPlay.disabled=true;
+  $('empty').style.display='none';
+  setStatus('Imagem carregada. Ligando a câmera…');
+  await prepareCamera();
+}
+for(const id of ['fileVideo','fileVideo2'])
+  $(id).addEventListener('change',e=>{ loadVideo(e.target.files[0]); e.target.value=''; });
+for(const id of ['fileImage','fileImage2'])
+  $(id).addEventListener('change',e=>{ loadImage(e.target.files[0]); e.target.value=''; });
+
+/* ---------------- câmera ---------------- */
+async function prepareCamera(){
+  try{
+    await startCamera();
+    setStatus('Pronto para gravar','ok');
+    btnRec.disabled=false;
+    $('micwrap').style.display='flex';
+  }catch(err){
+    setStatus(window.isSecureContext
+      ? 'Câmera/microfone bloqueados. Libere a permissão no navegador.'
+      : 'Sem câmera: abra o app por um link https (ou instale o app).');
+  }
+}
+async function startCamera(){
+  if(camStream) return;
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error('sem mediaDevices');
+  camStream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+  });
+  cam.srcObject=camStream;
+  await cam.play();
+}
+function stopCamera(){
+  camStream?.getTracks().forEach(t=>t.stop());
+  camStream=null; cam.srcObject=null;
+  $('micwrap').style.display='none';
+  if(micSource){ try{micSource.disconnect();}catch(e){} micSource=null; micGain=null; analyser=null; }
+}
+
+/* ---------------- áudio ---------------- */
+let ac=null,dest=null,bgGain=null,micGain=null,micSource=null,analyser=null;
+async function initAudio(){
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    dest=ac.createMediaStreamDestination();
+    bgGain=ac.createGain();
+    ac.createMediaElementSource(bg).connect(bgGain);
+    bgGain.connect(dest); bgGain.connect(ac.destination);
+  }
+  if(!micGain&&camStream){
+    micGain=ac.createGain();
+    analyser=ac.createAnalyser(); analyser.fftSize=512;
+    micSource=ac.createMediaStreamSource(new MediaStream(camStream.getAudioTracks()));
+    micSource.connect(micGain); micGain.connect(dest);
+    micSource.connect(analyser);
+  }
+  setVolumes();
+  await ac.resume();
+}
+function setVolumes(){
+  if(bgGain) bgGain.gain.value=cfg.volBg/100;
+  if(micGain) micGain.gain.value=finishing?0:cfg.volMic/100;
+}
+const micData=new Uint8Array(256);
+function micLevel(){
+  if(!analyser) return 0;
+  analyser.getByteTimeDomainData(micData);
+  let sum=0; for(const v of micData){ const d=(v-128)/128; sum+=d*d; }
+  return Math.sqrt(sum/micData.length);
+}
+function updateMic(){
+  if(!camStream) return;
+  $('micfill').style.width=Math.min(100,micLevel()*420)+'%';
+}
+let duckFactor=1;
+function applyDucking(){
+  if(!bgGain) return;
+  // Baixa o som do vídeo enquanto você fala, volta quando você para.
+  const target=(cfg.duck&&recording&&!finishing&&micLevel()>0.045)?0.35:1;
+  duckFactor+=(target-duckFactor)*0.08;
+  bgGain.gain.value=(cfg.volBg/100)*duckFactor;
+}
+
+/* ---------------- controles de aparência ---------------- */
+function setSize(v){
+  cfg.sizePct=Math.min(60,Math.max(15,v));
+  $('size').value=cfg.sizePct; $('sizeVal').textContent=cfg.sizePct+'%'; clampPip();
+}
+$('size').addEventListener('input',e=>setSize(+e.target.value));
+$('volBg').addEventListener('input',e=>{ cfg.volBg=+e.target.value; $('volBgVal').textContent=cfg.volBg+'%'; setVolumes(); });
+$('volMic').addEventListener('input',e=>{ cfg.volMic=+e.target.value; $('volMicVal').textContent=cfg.volMic+'%'; setVolumes(); });
+
+document.querySelectorAll('#shapeChips [data-shape]').forEach(b=>b.onclick=()=>{
+  cfg.shape=b.dataset.shape;
+  document.querySelectorAll('#shapeChips [data-shape]').forEach(x=>x.classList.toggle('on',x===b));
+  clampPip();
+});
+$('borderChip').onclick=()=>{ cfg.border=!cfg.border; $('borderChip').classList.toggle('on',cfg.border); };
+$('fitChip').onclick=()=>{
+  cfg.fit=cfg.fit==='contain'?'cover':'contain';
+  $('fitChip').textContent=cfg.fit==='contain'?'Fundo: inteiro':'Fundo: preencher';
+  $('fitChip').classList.toggle('on',cfg.fit==='cover');
+};
+$('guideBtn').onclick=()=>{ cfg.guide=!cfg.guide; $('guideBtn').classList.toggle('on',cfg.guide); };
+document.querySelectorAll('.corner').forEach(b=>b.onclick=()=>snapCorner(b.dataset.corner));
+document.querySelectorAll('#swatches .sw').forEach(b=>b.onclick=()=>{
+  cfg.borderColor=b.dataset.color;
+  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x===b));
+  if(!cfg.border) $('borderChip').click();
+});
+const toggle=(id,key)=>{ $(id).onclick=()=>{ cfg[key]=!cfg[key]; $(id).classList.toggle('on',cfg[key]); }; };
+toggle('countChip','countdown'); toggle('duckChip','duck');
+toggle('mirrorChip','mirror'); toggle('startChip','fromCurrent');
+document.querySelectorAll('#qualityChips [data-q]').forEach(b=>b.onclick=()=>{
+  if(recording) return;
+  cfg.quality=+b.dataset.q;
+  document.querySelectorAll('#qualityChips [data-q]').forEach(x=>x.classList.toggle('on',x===b));
+  W=cfg.quality; H=Math.round(cfg.quality*16/9);
+  canvas.width=W; canvas.height=H; snapCorner('bl');
+  toast('Qualidade: '+W+' × '+H);
+});
+
+/* ---------------- prévia ---------------- */
+function setPlayUI(playing){ $('playIcon').innerHTML=playing?ICON_PAUSE:ICON_PLAY; }
+btnPlay.onclick=async()=>{
+  if(recording||mode!=='video') return;
+  if(bg.paused){ await initAudio(); await bg.play(); setPlayUI(true); }
+  else { bg.pause(); setPlayUI(false); }
+};
+bg.addEventListener('ended',()=>{ setPlayUI(false); if(recording) stopRec(); });
+
+/* ---------------- gravação ---------------- */
+function pickMime(){
+  const opts=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  return opts.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+}
+async function countdown(){
+  if(!cfg.countdown) return;
+  const el=$('count'); el.style.display='flex';
+  for(const n of [3,2,1]){ el.textContent=n; await new Promise(r=>setTimeout(r,650)); }
+  el.style.display='none';
+}
+async function startRec(){
+  await initAudio();
+  if(mode==='video'&&!cfg.fromCurrent){
+    bg.pause();
+    if(bg.currentTime>0) await new Promise(ok=>{ bg.addEventListener('seeked',ok,{once:true}); bg.currentTime=0; });
+  }
+  imgElapsed=0;
+  await countdown();
+  try{ wakeLock=await navigator.wakeLock.request('screen'); }catch(e){}
+
+  const out=new MediaStream([...canvas.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  recorder=new MediaRecorder(out,{mimeType:pickMime(),
+    videoBitsPerSecond:cfg.quality>=1080?16000000:9000000,audioBitsPerSecond:192000});
+  chunks=[];
+  recorder.ondataavailable=ev=>{ if(ev.data.size) chunks.push(ev.data); };
+  recorder.onstop=showResult;
+  recorder.start(1000);
+  if(mode==='video') await bg.play();
+  else { imgStart=performance.now(); imgRunning=true; }
+
+  recording=true; paused=false; finishing=false; document.body.classList.add('recording'); closeSheet();
+  recStartedAt=performance.now(); recPausedTotal=0;
+  seek.disabled=true; btnPlay.disabled=true;
+  btnStop.disabled=false; btnFinish.disabled=(mode!=='video');
+  $('finishTxt').textContent='Completar';
+  btnRec.classList.add('live'); $('recIcon').innerHTML=ICON_PAUSE;
+  $('recdot').style.display='flex';
+  setStatus('Gravando… toque no botão para pausar','rec');
+}
+async function togglePause(){
+  if(finishing) return;
+  if(!paused){
+    if(mode==='video') bg.pause();
+    else { imgElapsed+=(performance.now()-imgStart)/1000; imgRunning=false; }
+    recorder.pause(); paused=true; pauseStartedAt=performance.now();
+    $('recIcon').innerHTML=ICON_REC; setStatus('Pausado');
+  }else{
+    recorder.resume(); recPausedTotal+=performance.now()-pauseStartedAt;
+    if(mode==='video') await bg.play();
+    else { imgStart=performance.now(); imgRunning=true; }
+    paused=false; $('recIcon').innerHTML=ICON_PAUSE; setStatus('Gravando…','rec');
+  }
+}
+btnRec.onclick=()=>{ if(!recording) startRec(); else togglePause(); };
+
+/* Completar: encerra sua narração e deixa o vídeo rodar até o fim sem a sua voz. */
+btnFinish.onclick=async()=>{
+  if(!recording||mode!=='video'||finishing) return;
+  finishing=true; setVolumes();
+  if(paused){ recorder.resume(); recPausedTotal+=performance.now()-pauseStartedAt; paused=false; }
+  await bg.play();
+  btnRec.disabled=true; btnFinish.disabled=true;
+  setStatus('Completando até o fim do vídeo (sem a sua voz)…');
+};
+btnStop.onclick=()=>stopRec();
+
+function stopRec(){
+  if(!recording) return;
+  if(mode==='video') bg.pause();
+  imgRunning=false;
+  if(recorder&&recorder.state!=='inactive') recorder.stop();
+  recording=false; paused=false; finishing=false; document.body.classList.remove('recording'); setVolumes();
+  btnRec.disabled=false; btnStop.disabled=true; btnFinish.disabled=true;
+  seek.disabled=(mode!=='video'); btnPlay.disabled=(mode!=='video');
+  btnRec.classList.remove('live'); $('recIcon').innerHTML=ICON_REC;
+  $('recdot').style.display='none'; setPlayUI(false);
+  if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; }
+  setStatus('Preparando o arquivo…');
+}
+
+/* ---------------- resultado: compartilhar / baixar ---------------- */
+function showResult(){
+  const type=recorder.mimeType||'video/webm';
+  const ext=type.includes('mp4')?'mp4':'webm';
+  resultBlob=new Blob(chunks,{type});
+  if(resultUrl) URL.revokeObjectURL(resultUrl);
+  resultUrl=URL.createObjectURL(resultBlob);
+  resultName='reactpip-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+ext;
+  $('resultVideo').src=resultUrl;
+  $('result').style.display='flex';
+  setStatus('Gravação pronta','ok');
+}
+$('shareBtn').onclick=async()=>{
+  if(!resultBlob) return;
+  const file=new File([resultBlob],resultName,{type:resultBlob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:'ReactPIP'}); return; }
+    catch(e){ if(e.name==='AbortError') return; }
+  }
+  downloadResult();
+};
+function downloadResult(){
+  if(!resultUrl) return;
+  const a=document.createElement('a');
+  a.href=resultUrl; a.download=resultName;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Salvo em Downloads');
+}
+$('downloadBtn').onclick=downloadResult;
+$('closeResultBtn').onclick=()=>{ $('result').style.display='none'; $('resultVideo').pause(); };
+$('againBtn').onclick=()=>{ $('result').style.display='none'; $('resultVideo').pause(); clearAll(false); };
+
+/* ---------------- LIMPAR / recomeçar ---------------- */
+function clearAll(ask=true){
+  if(recording){ toast('Pare a gravação antes de limpar'); return; }
+  if(ask&&mode&&!confirm('Limpar tudo e voltar para a tela inicial?')) return;
+
+  // mídia
+  bg.pause(); bg.removeAttribute('src'); bg.load();
+  if(bgUrl) URL.revokeObjectURL(bgUrl);
+  if(imgUrl) URL.revokeObjectURL(imgUrl);
+  bgUrl=imgUrl=null; bgImg=null; mode=null;
+  imgElapsed=0; imgRunning=false;
+  stopCamera();
+
+  // resultado
+  if(resultUrl) URL.revokeObjectURL(resultUrl);
+  resultBlob=null; resultUrl=null; chunks=[];
+  $('result').style.display='none';
+
+  // configurações de volta ao padrão
+  cfg={...DEFAULTS};
+  W=1080; H=1920; canvas.width=W; canvas.height=H;
+  snapCorner('bl');
+  document.querySelectorAll('#shapeChips [data-shape]').forEach(x=>x.classList.toggle('on',x.dataset.shape===cfg.shape));
+  $('borderChip').classList.remove('on');
+  $('fitChip').textContent='Fundo: inteiro'; $('fitChip').classList.remove('on');
+  $('guideBtn').classList.remove('on');
+  $('countChip').classList.add('on'); $('duckChip').classList.add('on');
+  $('mirrorChip').classList.add('on'); $('startChip').classList.remove('on');
+  document.querySelectorAll('#qualityChips [data-q]').forEach(x=>x.classList.toggle('on',+x.dataset.q===cfg.quality));
+  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x.dataset.color===cfg.borderColor));
+  $('size').value=cfg.sizePct; $('sizeVal').textContent=cfg.sizePct+'%';
+  $('volBg').value=cfg.volBg; $('volBgVal').textContent=cfg.volBg+'%';
+  $('volMic').value=cfg.volMic; $('volMicVal').textContent=cfg.volMic+'%';
+  $('notes').value='';
+
+  // interface
+  seek.value=0; seek.disabled=true;
+  tcur.textContent='0:00'; tdur.textContent='0:00';
+  btnRec.disabled=true; btnPlay.disabled=true; btnStop.disabled=true; btnFinish.disabled=true;
+  setPlayUI(false);
+  $('empty').style.display='flex';
+  setStatus('Escolha um vídeo');
+  toast('Tudo limpo. Pode subir outro vídeo.');
+}
+$('clearBtn').onclick=()=>clearAll(true);
+
+
+/* ---------------- folha de ajustes (engrenagem) ---------------- */
+function openSheet(){ $('sheet').classList.add('open'); $('scrim').classList.add('open'); }
+function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').classList.remove('open'); }
+$('gearBtn').onclick=openSheet;
+$('scrim').onclick=closeSheet;
+
+/* ---------------- instalar como app (PWA) ---------------- */
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); installPrompt=e; $('installBtn').style.display='flex';
+});
+$('installBtn').onclick=async()=>{
+  if(!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null; $('installBtn').style.display='none';
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
