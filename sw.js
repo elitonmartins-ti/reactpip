@@ -1,5 +1,5 @@
 // ReactPIP — cache do app para abrir offline depois de instalado.
-const CACHE = 'reactpip-v3';
+const CACHE = 'reactpip-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './logo.svg'];
 
 self.addEventListener('install', e => {

@@ -1,4 +1,4 @@
-# ReactPIP v2 — Narre por cima do seu vídeo
+# ReactPIP v4 — Narre por cima do seu vídeo
 
 Vídeo já editado ao fundo em tela cheia + seu rosto ao vivo no canto
 (círculo, arredondado ou quadrado), para gravar a narração e postar no TikTok.
@@ -35,6 +35,17 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v4
+
+- **Paleta do TikTok**: preto com ciano e rosa no lugar do amarelo (logo incluída).
+- **Medidor do microfone clicável**: abre os ajustes direto no volume da voz.
+- **Menu de ajustes translúcido**: dá para ver o vídeo atrás enquanto ajusta.
+- **Prévia sem distorção**: o quadro fica sempre em 9:16, igual ao arquivo gravado.
+- **Rosto no canto inferior esquerdo**, um pouco acima da legenda do TikTok.
+- **Voz em 200% por padrão**, com limitador para não estourar o áudio.
+
+Publicado em https://elitonmartins-ti.github.io/reactpip/ (GitHub Pages).
 
 ## O que mudou na v2
 

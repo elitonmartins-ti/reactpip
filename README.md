@@ -14,6 +14,7 @@ PWA em HTML/CSS/JavaScript puro: escolha o vídeo, posicione o rosto (círculo, 
 
 ## Versões
 
+- **v4** — paleta do TikTok (preto, ciano `#25F4EE` e rosa `#FE2C55`) no lugar do amarelo; medidor do microfone clicável abre o ajuste de volume da voz; menu de ajustes translúcido (fundo e botões) com blur; prévia sempre em 9:16 sem esticar o vídeo; rosto nasce no canto inferior esquerdo, acima da legenda do TikTok; voz padrão em 200% com limitador para não estourar.
 - **v3** — visual preto e amarelo estilo editor do TikTok: vídeo em tela cheia, botões transparentes sobre o vídeo, ajustes atrás da engrenagem, guia do TikTok na barra lateral.
 - **v2** — botão limpar, logo, PWA instalável, contagem 3s, ducking automático, guia do TikTok, tela de resultado com compartilhar.
 - **v1** — versão original.
