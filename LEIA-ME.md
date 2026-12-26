@@ -1,6 +1,6 @@
-# RostoNoCanto v7 — Narre por cima do seu vídeo (ou da sua tela)
+# RostoNoCanto v8 — Narre por cima do seu vídeo
 
-Vídeo, imagem ou tela ao fundo em tela cheia +
+Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
 a narração e postar no TikTok.
 Tudo roda no próprio celular: nenhum vídeo é enviado para servidor.
@@ -36,6 +36,22 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8
+
+- **Saiu a opção Tela**: como o Chrome do Android não deixa um site capturar
+  a tela do celular, o botão foi removido (para narrar sobre uma gravação de
+  tela, grave com o gravador do aparelho e escolha o arquivo como **Vídeo**).
+- **Botão Som/Mudo na barra lateral**: muta o áudio do vídeo de fundo na
+  prévia e na gravação, sem mexer no volume salvo nos ajustes — desmutar
+  volta ao volume anterior. Sua voz não é afetada.
+- **Fundo do rosto desfocado** (ajustes → Fundo do rosto: Desfocado), estilo
+  Google Meet: você nítido no canto, o fundo atrás de você borrado, na
+  prévia e na gravação. Na primeira vez que ligar, precisa de internet para
+  baixar a lib de segmentação; depois ela fica guardada e funciona offline.
+  Padrão desligado.
+
+Publicado em https://elitonmartins-ti.github.io/rostonocanto/ (GitHub Pages).
 
 ## O que mudou na v7
 
