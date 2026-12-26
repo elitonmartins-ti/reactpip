@@ -1,7 +1,8 @@
-# RostoNoCanto v5 — Narre por cima do seu vídeo
+# RostoNoCanto v6 — Narre por cima do seu vídeo (ou da sua tela)
 
-Vídeo já editado ao fundo em tela cheia + seu rosto ao vivo no canto
-(círculo, arredondado ou quadrado), para gravar a narração e postar no TikTok.
+Vídeo já editado — ou a tela do celular ao vivo — ao fundo em tela cheia +
+seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
+a narração e postar no TikTok.
 Tudo roda no próprio celular: nenhum vídeo é enviado para servidor.
 
 ## Como usar no celular como app (recomendado)
@@ -36,6 +37,28 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
 
+## O que mudou na v6
+
+- **Botão Tela** (barra lateral e tela inicial): compartilha a **tela do
+  celular como fundo ao vivo**, com seu rosto no canto e sua voz por cima.
+  O Android pede a permissão de compartilhar a tela; depois é só gravar,
+  sair do app, abrir outro app e mostrar o passo a passo.
+- No modo Tela não há barra de progresso nem botão **Completar** (é ao
+  vivo): grave, pause e **Salvar** quando terminar. Se parar o
+  compartilhamento pelo aviso do Android no meio da gravação, o app salva
+  automaticamente o que já foi gravado.
+- **Aviso**: tudo que aparecer na tela entra na gravação, inclusive
+  **notificações** — vale ativar o Não Perturbe antes de gravar.
+- Se o compartilhamento trouxer o áudio do aparelho, ele entra mixado como
+  fundo (volume do fundo e baixar-ao-falar funcionam igual ao modo vídeo).
+- A tela entra sem esticar: **Fundo: inteiro** mostra a tela toda com
+  barras pretas nas laterais; **Fundo: preencher** corta topo/base.
+- **Wordmark novo**: fonte arredondada com personalidade — **Rosto** branco,
+  selo salmão inclinado **No** e **Canto** ciano; o selo entrou também na
+  logo e nos ícones.
+
+Publicado em https://elitonmartins-ti.github.io/rostonocanto/ (GitHub Pages).
+
 ## O que mudou na v5 (RostoNoCanto)
 
 - **Novo nome e logo**: ReactPIP vira **RostoNoCanto**.
@@ -62,7 +85,7 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - **Rosto no canto inferior esquerdo**, um pouco acima da legenda do TikTok.
 - **Voz em 200% por padrão**, com limitador para não estourar o áudio.
 
-Publicado em https://elitonmartins-ti.github.io/reactpip/ (GitHub Pages).
+Publicado na época em https://elitonmartins-ti.github.io/reactpip/ (endereço antigo; hoje é /rostonocanto/).
 
 ## O que mudou na v2
 
