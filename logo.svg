@@ -4,15 +4,9 @@
   <rect x="150" y="56" width="228" height="400" rx="36" fill="none" stroke="#4a4a4a" stroke-width="14"/>
   <!-- play do vídeo de fundo, ciano sólido (paleta TikTok) -->
   <path d="M236 192 L330 256 L236 320 Z" fill="#25F4EE"/>
-  <!-- marca de canto em salmão, abraçando o rosto no canto inferior esquerdo -->
-  <path d="M52 300 L52 428 Q52 460 84 460 L212 460" fill="none" stroke="#FE2C55" stroke-width="18" stroke-linecap="round"/>
   <!-- círculo do rosto, canto inferior esquerdo -->
   <circle cx="158" cy="366" r="82" fill="#101010" stroke="#ffffff" stroke-width="12"/>
   <circle cx="158" cy="340" r="29" fill="#FE2C55"/>
-  <path d="M106 420c10-33 32-48 52-48s42 15 52 48" fill="#25F4EE"/>
-  <!-- selo salmão "No", igual ao wordmark Rosto[No]Canto -->
-  <g transform="rotate(-8 408 92)">
-    <rect x="352" y="58" width="112" height="68" rx="34" fill="#FE2C55"/>
-    <text x="408" y="108" text-anchor="middle" font-family="'Baloo 2','Arial Rounded MT Bold','Trebuchet MS',sans-serif" font-size="46" font-weight="900" fill="#ffffff">No</text>
-  </g>
+  <clipPath id="rosto"><circle cx="158" cy="366" r="76"/></clipPath>
+  <path d="M106 420c10-33 32-48 52-48s42 15 52 48" fill="#25F4EE" clip-path="url(#rosto)"/>
 </svg>

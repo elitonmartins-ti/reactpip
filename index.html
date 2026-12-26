@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="RostoNoCanto">
 <title>RostoNoCanto — Narre por cima do vídeo</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="logo.svg" type="image/png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="logo.svg">
 <style>
 :root{--cyan:#25F4EE;--pink:#FE2C55;--red:#FE2C55;--glass:rgba(18,18,18,.55);--glass2:rgba(255,255,255,.14);
@@ -27,7 +27,7 @@ button:active:not(:disabled),label.btn:active{transform:scale(.93)}
 canvas{width:100%;height:100%;background:#000;touch-action:none;display:block}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:28px;
 background:radial-gradient(70% 45% at 22% 28%,rgba(37,244,238,.20) 0%,transparent 62%),radial-gradient(70% 45% at 80% 38%,rgba(254,44,85,.22) 0%,transparent 62%),#000}
-#empty img{width:88px;height:88px;border-radius:24px;box-shadow:-7px 7px 0 rgba(37,244,238,.55),7px -7px 0 rgba(254,44,85,.55)}
+#empty img{width:88px;height:88px;border-radius:24px}
 #empty h2{margin:6px 0 0;font-size:23px;line-height:1.2}
 #empty h2 span{color:var(--cyan)}
 #empty p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;max-width:290px}
@@ -54,7 +54,9 @@ padding:2px 6px 3px;margin:0 2px;border-radius:999px;vertical-align:.32em;transf
 box-shadow:2px 2px 0 rgba(37,244,238,.85);text-shadow:none}
 #brand h1 .wm-canto{color:var(--cyan)}
 #status{margin-left:auto;font-size:12px;color:#fff;background:var(--glass);backdrop-filter:blur(8px);padding:6px 11px;border-radius:999px;
-max-width:44%;text-align:center;line-height:1.25}
+max-width:44%;text-align:center;line-height:1.25;display:none}
+#installBtn{width:auto;border-radius:999px;padding:0 14px;gap:6px;font-size:13px;font-weight:700;margin-left:auto}
+#installBtn svg{width:18px;height:18px}
 #status.rec{color:#ff8fa5;font-weight:700}
 #status.ok{color:var(--cyan)}
 .glassbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--glass);backdrop-filter:blur(8px);color:#fff;
@@ -92,9 +94,9 @@ body.screen-mode #seekRow,body.screen-mode #play,body.screen-mode #finish{displa
 #screenBtn.on .circ,#screenBtn2.on{background:var(--pink);color:#fff}
 
 /* folha de configurações (engrenagem) */
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.12);z-index:9;opacity:0;pointer-events:none;transition:.25s}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:9;opacity:0;pointer-events:none;transition:.25s}
 #scrim.open{opacity:1;pointer-events:auto}
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,10,10,.45);border-top:1px solid rgba(255,255,255,.28);border-radius:24px 24px 0 0;
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,10,10,.5);border-top:1px solid rgba(255,255,255,.28);border-radius:24px 24px 0 0;
 padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.3,.9,.3,1);
 max-height:78dvh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.7)}
 #sheet.open{transform:translateY(0)}
@@ -103,16 +105,22 @@ max-height:78dvh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.7)}
 #sheet h3:first-of-type{margin-top:2px}
 .lbl{font-size:12.5px;color:rgba(255,255,255,.88);min-width:46px;font-weight:600;text-shadow:0 1px 5px #000}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{background:rgba(28,28,28,.62);color:#fff;border:1px solid rgba(255,255,255,.30);text-shadow:0 1px 4px rgba(0,0,0,.8);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600}
+.chip{background:rgba(28,28,28,.78);color:#fff;border:1px solid rgba(255,255,255,.30);text-shadow:0 1px 4px rgba(0,0,0,.8);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600}
 .chip.on{background:var(--pink);color:#fff;border-color:transparent}
-.swatches{display:flex;gap:9px;align-items:center}
+.swatches{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.swcustom{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 4px #000}
+input[type=color]{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.45);padding:0;background:none;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.stepbtn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(28,28,28,.78);color:#fff;font-size:17px;font-weight:700;flex:none}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.3);padding:0}
 .sw.on{border-color:var(--cyan);box-shadow:0 0 0 2px var(--pink);transform:scale(1.16)}
-textarea{width:100%;background:rgba(24,24,24,.62);border:1px solid rgba(255,255,255,.30);border-radius:14px;color:#fff;
+textarea{width:100%;background:rgba(24,24,24,.8);border:1px solid rgba(255,255,255,.30);border-radius:14px;color:#fff;
 font-family:inherit;font-size:13.5px;padding:11px;resize:vertical;min-height:54px}
 .hint{font-size:11.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 5px #000;line-height:1.5;margin:8px 0 0}
 .sheetrow{display:flex;align-items:center;gap:9px;margin:9px 0;border-radius:14px;padding:4px 6px;transition:background .3s,box-shadow .3s}
-select{flex:1;min-width:0;background:rgba(24,24,24,.72);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:12px;padding:10px;font-family:inherit;font-size:13px}
+select{flex:1;min-width:0;background:rgba(24,24,24,.85);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:12px;padding:10px;font-family:inherit;font-size:13px}
 .sheetrow.highlight{background:rgba(37,244,238,.16);box-shadow:0 0 0 2px var(--cyan),0 0 18px rgba(254,44,85,.45)}
 
 /* resultado */
@@ -125,6 +133,13 @@ select{flex:1;min-width:0;background:rgba(24,24,24,.72);color:#fff;border:1px so
 background:var(--pink);color:#fff;font-size:13px;font-weight:700;padding:11px 17px;border-radius:999px;opacity:0;pointer-events:none;
 transition:.25s;z-index:30;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#screenHelp{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:25}
+#screenHelp .card{background:#141414;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:22px;max-width:420px;width:100%}
+#screenHelp h2{margin:0 0 10px;font-size:18px}
+#screenHelp h2 span{color:var(--cyan)}
+#screenHelp p,#screenHelp li{font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.88)}
+#screenHelp ol{margin:8px 0;padding-left:20px}
+#screenHelp .acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 </style>
 </head>
 <body>
@@ -134,8 +149,8 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
     <canvas id="c" width="1080" height="1920"></canvas>
     <div id="empty">
       <img src="logo.svg" alt="">
-      <h2>Seu vídeo ao fundo,<br><span>seu rosto no canto</span></h2>
-      <p>Escolha o vídeo já editado — ou compartilhe a tela do celular — posicione seu rosto e grave a narração por cima. Sem fundo verde, sem outro editor.</p>
+      <h2>Escolha um vídeo, imagem ou tela<br><span>e narre com seu rosto no canto</span></h2>
+      <p>Sua imagem da câmera frontal fica no canto enquanto você narra por cima. Sem fundo verde, sem outro editor.</p>
       <div class="cta">
         <label class="btn primary"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg>Escolher vídeo<input type="file" id="fileVideo2" accept="video/*"></label>
         <label class="btn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Imagem<input type="file" id="fileImage2" accept="image/*"></label>
@@ -151,9 +166,9 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
 <div id="top">
   <img class="logo" src="logo.svg" alt="RostoNoCanto">
   <div id="brand"><h1>Rosto<span class="wm-no">No</span><span class="wm-canto">Canto</span></h1></div>
-  <div id="status">Escolha um vídeo</div>
+  <div id="status"></div>
   <button class="glassbtn" id="installBtn" title="Instalar o app" style="display:none">
-    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Instalar
   </button>
   <button class="glassbtn" id="clearBtn" title="Limpar e recomeçar">
     <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6"/></svg>
@@ -208,10 +223,21 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
     <div class="swatches" id="swatches">
       <button class="sw on" data-color="#ffffff" style="background:#fff" aria-label="Borda branca"></button>
       <button class="sw" data-color="#25F4EE" style="background:#25F4EE" aria-label="Borda ciano"></button>
-      <button class="sw" data-color="#111111" style="background:#111" aria-label="Borda preta"></button>
       <button class="sw" data-color="#fe2c55" style="background:#fe2c55" aria-label="Borda salmão"></button>
+      <button class="sw" data-color="#111111" style="background:#111" aria-label="Borda preta"></button>
       <button class="sw" data-color="#9a9a9a" style="background:#9a9a9a" aria-label="Borda cinza"></button>
+      <button class="sw" data-color="#ffd60a" style="background:#ffd60a" aria-label="Borda amarela"></button>
+      <button class="sw" data-color="#2ecc71" style="background:#2ecc71" aria-label="Borda verde"></button>
+      <button class="sw" data-color="#2d9cdb" style="background:#2d9cdb" aria-label="Borda azul"></button>
+      <button class="sw" data-color="#9b51e0" style="background:#9b51e0" aria-label="Borda roxa"></button>
+      <button class="sw" data-color="#ff7a00" style="background:#ff7a00" aria-label="Borda laranja"></button>
+      <label class="swcustom"><input type="color" id="borderColorPick" value="#ffffff" aria-label="Escolher qualquer cor para a borda">Outra cor</label>
     </div></div>
+  <div class="sheetrow" id="borderWidthRow"><span class="lbl">Espessura</span>
+    <button class="stepbtn" id="borderMinus" type="button" aria-label="Borda mais fina">−</button>
+    <input type="range" id="borderWidth" min="2" max="28" value="8" aria-label="Espessura da borda">
+    <button class="stepbtn" id="borderPlus" type="button" aria-label="Borda mais grossa">+</button>
+    <span class="time" id="borderWidthVal" style="text-align:right">8px</span></div>
   <h3>Áudio</h3>
   <div class="sheetrow"><span class="lbl">Vídeo</span><input type="range" id="volBg" min="0" max="200" value="100" aria-label="Volume do vídeo"><span class="time" id="volBgVal">100%</span></div>
   <div class="sheetrow"><span class="lbl">Microfone</span><select id="micSelect" aria-label="Escolher o microfone"><option value="">Padrão do aparelho</option></select></div>
@@ -242,6 +268,21 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
     <button class="btn" id="closeResultBtn">Voltar</button>
   </div>
 </div>
+<div id="screenHelp">
+  <div class="card">
+    <h2>Tela do celular <span>no Android</span></h2>
+    <p>O Chrome do Android não deixa um site capturar a tela ao vivo (isso só funciona no computador). Mas dá para fazer o mesmo em dois passos:</p>
+    <ol>
+      <li>Grave a tela com o <b>gravador de tela do próprio celular</b> (painel rápido, deslizando de cima para baixo), mostrando o app que você quer.</li>
+      <li>Volte aqui, escolha essa gravação como vídeo de fundo, posicione seu rosto e grave a narração por cima.</li>
+    </ol>
+    <p>Dica: ative o Não Perturbe antes de gravar a tela, para notificação não aparecer no vídeo.</p>
+    <div class="acts">
+      <label class="btn primary">Escolher vídeo da tela<input type="file" id="fileScreenRec" accept="video/*"></label>
+      <button class="btn" id="screenHelpClose" type="button">Entendi</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <video id="bg" playsinline style="display:none"></video>
@@ -255,7 +296,7 @@ const bg = $('bg'), cam = $('cam'), screenEl = $('screen');
 const statusEl = $('status'), seek = $('seek'), tcur = $('tcur'), tdur = $('tdur');
 const btnRec = $('rec'), btnStop = $('stop'), btnFinish = $('finish'), btnPlay = $('play');
 
-const DEFAULTS = { shape:'rounded', border:false, borderColor:'#ffffff', sizePct:30,
+const DEFAULTS = { shape:'rounded', border:false, borderColor:'#ffffff', borderWidth:8, sizePct:30,
   fit:'contain', guide:false, countdown:true, duck:true, mirror:true,
   fromCurrent:false, quality:1080, volBg:100, volMic:200 };
 let cfg = { ...DEFAULTS };
@@ -277,7 +318,9 @@ const ICON_PAUSE = '<rect x="6" y="5" width="4" height="14" rx="1" fill="current
 const ICON_PLAY  = '<path d="M7 5l12 7-12 7z" fill="currentColor"/>';
 
 function fmt(s){ if(!isFinite(s)||s<0) return '0:00'; const m=Math.floor(s/60),r=Math.floor(s%60); return m+':'+String(r).padStart(2,'0'); }
-function setStatus(t, cls){ statusEl.textContent=t; statusEl.className=cls||''; }
+function setStatus(t, cls){ statusEl.textContent=t; statusEl.className=cls||'';
+  // sem pill no topo na tela inicial; só aparece gravando/pausado ou em erro
+  statusEl.style.display=(cls==='rec'||cls==='err')?'block':'none'; }
 let toastTimer=null;
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
@@ -350,7 +393,7 @@ function frame(){
     ctx.restore();
     if(cfg.border){
       pipPath(x,y,bw,bh);
-      ctx.lineWidth=Math.max(4,Math.round(W*0.0075));
+      ctx.lineWidth=Math.max(2,Math.round(cfg.borderWidth*W/1080));
       ctx.strokeStyle=cfg.borderColor; ctx.stroke();
     }
   }
@@ -509,8 +552,10 @@ async function startScreen(){
     setStatus('Compartilhamento encerrado. Escolha um fundo.');
     return;
   }
-  if(!navigator.mediaDevices?.getDisplayMedia){
-    toast('Este navegador não permite compartilhar a tela. Abra pelo Chrome atualizado.');
+  // getDisplayMedia não existe no Chrome do Android (só desktop): sem a API,
+  // abre o fluxo guiado de gravar com o gravador nativo e importar o vídeo.
+  if(typeof navigator.mediaDevices?.getDisplayMedia!=='function'){
+    $('screenHelp').style.display='flex';
     return;
   }
   let stream;
@@ -518,11 +563,19 @@ async function startScreen(){
     stream=await navigator.mediaDevices.getDisplayMedia({
       video:{frameRate:{ideal:30,max:30}}, audio:true});
   }catch(err){
-    if(err.name==='NotAllowedError')
+    if(err.name==='NotAllowedError'){
       toast('Compartilhamento cancelado. Toque em Tela e aceite para compartilhar.');
-    else
-      toast('Não consegui compartilhar a tela ('+err.name+'). Tente de novo.');
-    return;
+      return;
+    }
+    try{  // alguns navegadores recusam o áudio do aparelho: tenta só vídeo
+      stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+    }catch(err2){
+      if(err2.name==='NotAllowedError')
+        toast('Compartilhamento cancelado. Toque em Tela e aceite para compartilhar.');
+      else
+        $('screenHelp').style.display='flex';
+      return;
+    }
   }
   bg.pause();
   mode='screen'; bgImg=null;
@@ -542,24 +595,49 @@ async function startScreen(){
 }
 $('screenBtn').onclick=startScreen;
 $('screenBtn2').onclick=startScreen;
+$('screenHelpClose').onclick=()=>{ $('screenHelp').style.display='none'; };
+$('screenHelp').addEventListener('click',e=>{ if(e.target.id==='screenHelp') e.target.style.display='none'; });
+$('fileScreenRec').addEventListener('change',e=>{
+  $('screenHelp').style.display='none';
+  loadVideo(e.target.files[0]); e.target.value='';
+});
 for(const id of ['fileVideo','fileVideo2'])
   $(id).addEventListener('change',e=>{ loadVideo(e.target.files[0]); e.target.value=''; });
 for(const id of ['fileImage','fileImage2'])
   $(id).addEventListener('change',e=>{ loadImage(e.target.files[0]); e.target.value=''; });
 
 /* ---------------- câmera ---------------- */
-async function prepareCamera(){
+let previewWarned=false;
+async function ensurePreview(){
+  // Câmera + microfone ligados desde a entrada: o medidor já mexe antes de
+  // gravar, para conferir se o microfone está funcionando.
   try{
     await startCamera();
-    setStatus(mode==='screen'?'Tela compartilhada. Pronto para gravar':'Pronto para gravar','ok');
-    btnRec.disabled=false;
+    await initAudio();           // cria o analisador do medidor
     $('micwrap').style.display='flex';
+    return true;
   }catch(err){
-    setStatus(window.isSecureContext
-      ? 'Câmera/microfone bloqueados. Libere a permissão no navegador.'
-      : 'Sem câmera: abra o app por um link https (ou instale o app).');
+    if(!previewWarned){
+      previewWarned=true;
+      toast(window.isSecureContext
+        ? 'Libere câmera e microfone para ver seu rosto e o medidor do microfone.'
+        : 'Sem câmera: abra o app por um link https (ou instale o app).');
+    }
+    return false;
   }
 }
+async function prepareCamera(){
+  if(await ensurePreview()){
+    setStatus(mode==='screen'?'Tela compartilhada. Pronto para gravar':'Pronto para gravar','ok');
+    btnRec.disabled=false;
+  }else{
+    setStatus(window.isSecureContext
+      ? 'Câmera/microfone bloqueados. Libere a permissão no navegador.'
+      : 'Sem câmera: abra o app por um link https (ou instale o app).','err');
+  }
+}
+// O contexto de áudio pode nascer suspenso (sem gesto ainda): retoma no 1º toque.
+document.addEventListener('pointerdown',()=>{ if(ac&&ac.state==='suspended') ac.resume(); });
 const MIC_KEY='rostonocanto-mic-id';
 function micConstraints(){
   // Narração: 48 kHz, sem redução de ruído nem ganho automático (achatam a voz e
@@ -706,7 +784,7 @@ document.querySelectorAll('#shapeChips [data-shape]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#shapeChips [data-shape]').forEach(x=>x.classList.toggle('on',x===b));
   clampPip();
 });
-$('borderChip').onclick=()=>{ cfg.border=!cfg.border; $('borderChip').classList.toggle('on',cfg.border); };
+$('borderChip').onclick=()=>{ cfg.border=!cfg.border; $('borderChip').classList.toggle('on',cfg.border); saveBorder(); };
 $('fitChip').onclick=()=>{
   cfg.fit=cfg.fit==='contain'?'cover':'contain';
   $('fitChip').textContent=cfg.fit==='contain'?'Fundo: inteiro':'Fundo: preencher';
@@ -714,12 +792,41 @@ $('fitChip').onclick=()=>{
 };
 $('guideBtn').onclick=()=>{ cfg.guide=!cfg.guide; $('guideBtn').classList.toggle('on',cfg.guide); };
 document.querySelectorAll('.corner').forEach(b=>b.onclick=()=>snapCorner(b.dataset.corner));
-document.querySelectorAll('#swatches .sw').forEach(b=>b.onclick=()=>{
-  cfg.borderColor=b.dataset.color;
-  $('borderCirc').style.color=cfg.borderColor;
-  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x===b));
+const BORDER_KEY='rostonocanto-borda';
+function saveBorder(){
+  try{ localStorage.setItem(BORDER_KEY,JSON.stringify(
+    {color:cfg.borderColor,width:cfg.borderWidth,on:cfg.border})); }catch(e){}
+}
+function applyBorderColor(color){
+  cfg.borderColor=color;
+  $('borderCirc').style.color=color;
+  $('borderColorPick').value=color;
+  document.querySelectorAll('#swatches .sw').forEach(x=>
+    x.classList.toggle('on',x.dataset.color.toLowerCase()===color.toLowerCase()));
+  if(!cfg.border) $('borderChip').click();   // escolher cor liga a borda
+  saveBorder();
+}
+document.querySelectorAll('#swatches .sw').forEach(b=>b.onclick=()=>applyBorderColor(b.dataset.color));
+$('borderColorPick').addEventListener('input',e=>applyBorderColor(e.target.value));
+function setBorderWidth(v){
+  cfg.borderWidth=Math.min(28,Math.max(2,Math.round(v)));
+  $('borderWidth').value=cfg.borderWidth;
+  $('borderWidthVal').textContent=cfg.borderWidth+'px';
   if(!cfg.border) $('borderChip').click();
-});
+  saveBorder();
+}
+$('borderWidth').addEventListener('input',e=>setBorderWidth(+e.target.value));
+$('borderMinus').onclick=()=>setBorderWidth(cfg.borderWidth-2);
+$('borderPlus').onclick=()=>setBorderWidth(cfg.borderWidth+2);
+(function restoreBorder(){
+  try{
+    const b=JSON.parse(localStorage.getItem(BORDER_KEY)||'null');
+    if(!b) return;
+    if(b.color) applyBorderColor(b.color);
+    if(b.width) setBorderWidth(b.width);
+    if(b.on===false&&cfg.border) $('borderChip').click();
+  }catch(e){}
+})();
 const toggle=(id,key)=>{ $(id).onclick=()=>{ cfg[key]=!cfg[key]; $(id).classList.toggle('on',cfg[key]); }; };
 toggle('countChip','countdown'); toggle('duckChip','duck');
 toggle('mirrorChip','mirror'); toggle('startChip','fromCurrent');
@@ -896,6 +1003,9 @@ function clearAll(ask=true){
   document.querySelectorAll('#qualityChips [data-q]').forEach(x=>x.classList.toggle('on',+x.dataset.q===cfg.quality));
   document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x.dataset.color===cfg.borderColor));
   $('borderCirc').style.color=cfg.borderColor;
+  $('borderColorPick').value=cfg.borderColor;
+  $('borderWidth').value=cfg.borderWidth; $('borderWidthVal').textContent=cfg.borderWidth+'px';
+  try{ localStorage.removeItem(BORDER_KEY); }catch(e){}
   $('size').value=cfg.sizePct; $('sizeVal').textContent=cfg.sizePct+'%';
   $('volBg').value=cfg.volBg; $('volBgVal').textContent=cfg.volBg+'%';
   $('volMic').value=cfg.volMic; $('volMicVal').textContent=cfg.volMic+'%';
@@ -907,8 +1017,9 @@ function clearAll(ask=true){
   btnRec.disabled=true; btnPlay.disabled=true; btnStop.disabled=true; btnFinish.disabled=true;
   setPlayUI(false);
   $('empty').style.display='flex';
-  setStatus('Escolha um vídeo');
-  toast('Tudo limpo. Pode subir outro vídeo ou compartilhar a tela.');
+  setStatus('');
+  toast('Tudo limpo. Pode subir outro vídeo, imagem ou tela.');
+  ensurePreview();   // medidor do microfone volta a funcionar na tela inicial
 }
 $('clearBtn').onclick=()=>clearAll(true);
 
@@ -939,6 +1050,7 @@ $('installBtn').onclick=async()=>{
   await installPrompt.userChoice;
   installPrompt=null; $('installBtn').style.display='none';
 };
+ensurePreview();   // medidor do microfone funcionando desde que entra no app
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

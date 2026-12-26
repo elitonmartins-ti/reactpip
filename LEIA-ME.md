@@ -1,6 +1,6 @@
-# RostoNoCanto v6 — Narre por cima do seu vídeo (ou da sua tela)
+# RostoNoCanto v7 — Narre por cima do seu vídeo (ou da sua tela)
 
-Vídeo já editado — ou a tela do celular ao vivo — ao fundo em tela cheia +
+Vídeo, imagem ou tela ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
 a narração e postar no TikTok.
 Tudo roda no próprio celular: nenhum vídeo é enviado para servidor.
@@ -36,6 +36,31 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v7
+
+- **Modo Tela no Android (correção importante)**: o Chrome do celular **não
+  permite** que um site capture a tela ao vivo — isso é limitação do
+  navegador, não do app (no computador, o compartilhamento direto funciona).
+  Agora, ao tocar em **Tela** no celular, o app abre o passo a passo: grave
+  a tela com o **gravador de tela do próprio aparelho** (painel rápido) e
+  depois escolha essa gravação como vídeo de fundo para narrar com seu rosto
+  no canto. Ative o Não Perturbe antes, para notificação não entrar no vídeo.
+- **Medidor do microfone desde a entrada**: câmera e microfone ligam ao
+  abrir o app e o medidor já mexe antes de gravar, para conferir se o
+  microfone está funcionando (toque nele para ajustar o volume da voz).
+- **Borda do rosto**: paleta de cores maior, seletor de **qualquer cor** e
+  controle de **espessura** (slider e botões −/+), com prévia imediata.
+  Cor, espessura e liga/desliga ficam salvos para a próxima vez.
+- **Menu de ajustes** com 50% de transparência (continua sem blur), para
+  enxergar melhor as opções sobre o vídeo.
+- **Visual**: saiu o texto "Escolha um vídeo" do topo; a tela inicial agora
+  diz "Escolha um vídeo, imagem ou tela e narre com seu rosto no canto";
+  símbolo limpo, sem o "No" e sem a linha em L dentro dele (o selo salmão
+  continua só no nome escrito), igual no topo, no centro e no ícone do app
+  instalado; botão de instalar com a legenda **Instalar**.
+
+Publicado em https://elitonmartins-ti.github.io/rostonocanto/ (GitHub Pages).
 
 ## O que mudou na v6
 
