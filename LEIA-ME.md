@@ -1,4 +1,4 @@
-# RostoNoCanto v8.4 — Narre por cima do seu vídeo
+# RostoNoCanto v8.5 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,25 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.5
+
+Só visual, nada de comportamento:
+
+- **Texto da tela inicial** com diagramação nova: alinhado à esquerda,
+  fonte um pouco menor, sem ficar sob os botões da direita nem sobre o
+  rosto no canto.
+- **Medidor do microfone no topo, à direita**, e a **lixeira** (limpar e
+  recomeçar) no canto, ao lado dele. O medidor continua clicável e abre
+  o ajuste de volume da voz.
+- Botão do topo dos ajustes vira só **Restaurar configurações**, menor e
+  sem a descrição ao lado (a confirmação continua igual).
+- **Menu de ajustes um pouco mais escuro** (fundo de 50% para 60%,
+  continua sem blur).
+- **Sem sombra** nos textos dos botões.
+- Botões da lateral direita **sem o círculo preto**: só o ícone branco e
+  o rótulo; quando um está ativo (Guia ligado, áudio mutado), ele fica
+  salmão.
 
 ## O que mudou na v8.4
 
