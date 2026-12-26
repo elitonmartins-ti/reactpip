@@ -1,4 +1,4 @@
-# RostoNoCanto v8 — Narre por cima do seu vídeo
+# RostoNoCanto v8.1 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -37,6 +37,19 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
 
+## O que mudou na v8.1
+
+- **Botão Restaurar padrão** no topo do menu de ajustes: volta **todas** as
+  configurações ao padrão de fábrica — volumes (vídeo 100%, voz 200%),
+  baixar-ao-falar, contagem 3s, espelho, qualidade 1080×1920, formato,
+  posição e tamanho do rosto (canto inferior esquerdo, acima da legenda),
+  borda desligada, fundo do rosto normal, fundo inteiro, som do fundo
+  desmutado, microfone padrão do aparelho e anotações limpas — e apaga as
+  preferências salvas no aparelho. Pede confirmação antes, **não apaga** o
+  vídeo/imagem escolhido e, se estiver gravando, bloqueia com aviso.
+- Publica também o complemento da v8: rosto já visível na tela inicial ao
+  abrir o app e paleta da borda com cinco cores + **Outra cor**.
+
 ## O que mudou na v8
 
 - **Saiu a opção Tela**: como o Chrome do Android não deixa um site capturar
@@ -45,6 +58,11 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - **Botão Som/Mudo na barra lateral**: muta o áudio do vídeo de fundo na
   prévia e na gravação, sem mexer no volume salvo nos ajustes — desmutar
   volta ao volume anterior. Sua voz não é afetada.
+- **Paleta da borda enxuta**: cinco cores predefinidas (branca, ciano,
+  salmão, preta e amarela) + **Outra cor** com seletor livre.
+- **Rosto já na tela inicial**: ao abrir o app, seu rosto já aparece no
+  canto inferior esquerdo, antes de escolher vídeo/imagem (arrastável como
+  sempre; se negar a permissão de câmera, a tela inicial funciona igual).
 - **Fundo do rosto desfocado** (ajustes → Fundo do rosto: Desfocado), estilo
   Google Meet: você nítido no canto, o fundo atrás de você borrado, na
   prévia e na gravação. Na primeira vez que ligar, precisa de internet para

@@ -25,13 +25,16 @@ button:active:not(:disabled),label.btn:active{transform:scale(.93)}
 #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
 #wrap{position:relative;flex:none;width:min(100vw,56.25dvh);height:min(100dvh,177.778vw);aspect-ratio:9/16}
 canvas{width:100%;height:100%;background:#000;touch-action:none;display:block}
-#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:28px;
-background:radial-gradient(70% 45% at 22% 28%,rgba(37,244,238,.20) 0%,transparent 62%),radial-gradient(70% 45% at 80% 38%,rgba(254,44,85,.22) 0%,transparent 62%),#000}
+/* tela inicial translúcida e deslocada p/ cima: o rosto já aparece no canto
+   inferior esquerdo ao abrir o app, sem cobrir textos/botões; dá p/ arrastar */
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;text-align:center;
+padding:calc(84px + env(safe-area-inset-top)) 28px 28px;pointer-events:none;
+background:radial-gradient(70% 45% at 22% 28%,rgba(37,244,238,.20) 0%,transparent 62%),radial-gradient(70% 45% at 80% 38%,rgba(254,44,85,.22) 0%,transparent 62%),rgba(0,0,0,.45)}
 #empty img{width:88px;height:88px;border-radius:24px}
 #empty h2{margin:6px 0 0;font-size:23px;line-height:1.2}
 #empty h2 span{color:var(--cyan)}
 #empty p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;max-width:290px}
-#empty .cta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+#empty .cta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:800;color:var(--cyan);
 text-shadow:5px 5px 0 var(--pink),0 8px 34px rgba(0,0,0,.8);pointer-events:none;z-index:6}
 #recdot{position:absolute;top:calc(64px + env(safe-area-inset-top));left:14px;display:none;align-items:center;gap:7px;background:rgba(0,0,0,.6);
@@ -105,6 +108,7 @@ max-height:78dvh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.7)}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
 .chip{background:rgba(28,28,28,.78);color:#fff;border:1px solid rgba(255,255,255,.30);text-shadow:0 1px 4px rgba(0,0,0,.8);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600}
 .chip.on{background:var(--pink);color:#fff;border-color:transparent}
+#restoreBtn{background:var(--pink);color:#fff;border-color:transparent;font-weight:800}
 .swatches{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .swcustom{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 4px #000}
 input[type=color]{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.45);padding:0;background:none;cursor:pointer}
@@ -191,6 +195,10 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
 <div id="scrim"></div>
 <div id="sheet">
   <div class="grab"></div>
+  <div class="sheetrow" style="margin-top:0">
+    <button class="chip" id="restoreBtn" type="button">↺ Restaurar padrão</button>
+    <span class="hint" style="margin:0">Volta todas as configurações ao padrão de fábrica, sem apagar o vídeo/imagem escolhido.</span>
+  </div>
   <h3>Formato do rosto</h3>
   <div class="chips" id="shapeChips">
     <button class="chip" data-shape="circle">● Círculo</button>
@@ -220,12 +228,7 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
       <button class="sw" data-color="#25F4EE" style="background:#25F4EE" aria-label="Borda ciano"></button>
       <button class="sw" data-color="#fe2c55" style="background:#fe2c55" aria-label="Borda salmão"></button>
       <button class="sw" data-color="#111111" style="background:#111" aria-label="Borda preta"></button>
-      <button class="sw" data-color="#9a9a9a" style="background:#9a9a9a" aria-label="Borda cinza"></button>
       <button class="sw" data-color="#ffd60a" style="background:#ffd60a" aria-label="Borda amarela"></button>
-      <button class="sw" data-color="#2ecc71" style="background:#2ecc71" aria-label="Borda verde"></button>
-      <button class="sw" data-color="#2d9cdb" style="background:#2d9cdb" aria-label="Borda azul"></button>
-      <button class="sw" data-color="#9b51e0" style="background:#9b51e0" aria-label="Borda roxa"></button>
-      <button class="sw" data-color="#ff7a00" style="background:#ff7a00" aria-label="Borda laranja"></button>
       <label class="swcustom"><input type="color" id="borderColorPick" value="#ffffff" aria-label="Escolher qualquer cor para a borda">Outra cor</label>
     </div></div>
   <div class="sheetrow" id="borderWidthRow"><span class="lbl">Espessura</span>
@@ -961,6 +964,44 @@ $('downloadBtn').onclick=downloadResult;
 $('closeResultBtn').onclick=()=>{ $('result').style.display='none'; $('resultVideo').pause(); };
 $('againBtn').onclick=()=>{ $('result').style.display='none'; $('resultVideo').pause(); clearAll(false); };
 
+/* ---------------- restaurar padrão / limpar ---------------- */
+// Sincroniza toda a interface com cfg=DEFAULTS (sem mexer na mídia escolhida).
+function syncDefaultsUI(){
+  cfg={...DEFAULTS};
+  W=1080; H=1920; canvas.width=W; canvas.height=H;
+  snapCorner('bl');
+  document.querySelectorAll('#shapeChips [data-shape]').forEach(x=>x.classList.toggle('on',x.dataset.shape===cfg.shape));
+  $('borderChip').classList.remove('on');
+  $('fitChip').textContent='Fundo: inteiro'; $('fitChip').classList.remove('on');
+  $('guideBtn').classList.remove('on');
+  bgMuted=false; updateMuteUI(); duckFactor=1;
+  $('blurOffChip').classList.add('on'); $('blurOnChip').classList.remove('on');
+  $('countChip').classList.add('on'); $('duckChip').classList.add('on');
+  $('mirrorChip').classList.add('on'); $('startChip').classList.remove('on');
+  document.querySelectorAll('#qualityChips [data-q]').forEach(x=>x.classList.toggle('on',+x.dataset.q===cfg.quality));
+  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x.dataset.color===cfg.borderColor));
+  $('borderCirc').style.color=cfg.borderColor;
+  $('borderColorPick').value=cfg.borderColor;
+  $('borderWidth').value=cfg.borderWidth; $('borderWidthVal').textContent=cfg.borderWidth+'px';
+  $('size').value=cfg.sizePct; $('sizeVal').textContent=cfg.sizePct+'%';
+  $('volBg').value=cfg.volBg; $('volBgVal').textContent=cfg.volBg+'%';
+  $('volMic').value=cfg.volMic; $('volMicVal').textContent=cfg.volMic+'%';
+  $('notes').value='';
+  try{ localStorage.removeItem(BORDER_KEY); }catch(e){}
+  setVolumes();
+}
+$('restoreBtn').onclick=async()=>{
+  if(recording){ toast('Pare e salve a gravação antes de restaurar o padrão'); return; }
+  if(!confirm('Restaurar todas as configurações para o padrão de fábrica? O vídeo/imagem escolhido continua.')) return;
+  const tinhaMicSalvo=!!localStorage.getItem(MIC_KEY);
+  syncDefaultsUI();
+  // microfone volta ao padrão do aparelho (apaga a escolha salva)
+  try{ localStorage.removeItem(MIC_KEY); }catch(e){}
+  if(tinhaMicSalvo&&camStream) await switchMic('');
+  else { $('micSelect').value=''; refreshMicList(); }
+  toast('Configurações restauradas para o padrão');
+};
+
 /* ---------------- LIMPAR / recomeçar ---------------- */
 function clearAll(ask=true){
   if(recording){ toast('Pare a gravação antes de limpar'); return; }
@@ -980,27 +1021,7 @@ function clearAll(ask=true){
   $('result').style.display='none';
 
   // configurações de volta ao padrão
-  cfg={...DEFAULTS};
-  W=1080; H=1920; canvas.width=W; canvas.height=H;
-  snapCorner('bl');
-  document.querySelectorAll('#shapeChips [data-shape]').forEach(x=>x.classList.toggle('on',x.dataset.shape===cfg.shape));
-  $('borderChip').classList.remove('on');
-  $('fitChip').textContent='Fundo: inteiro'; $('fitChip').classList.remove('on');
-  $('guideBtn').classList.remove('on');
-  bgMuted=false; updateMuteUI();
-  $('blurOffChip').classList.add('on'); $('blurOnChip').classList.remove('on');
-  $('countChip').classList.add('on'); $('duckChip').classList.add('on');
-  $('mirrorChip').classList.add('on'); $('startChip').classList.remove('on');
-  document.querySelectorAll('#qualityChips [data-q]').forEach(x=>x.classList.toggle('on',+x.dataset.q===cfg.quality));
-  document.querySelectorAll('#swatches .sw').forEach(x=>x.classList.toggle('on',x.dataset.color===cfg.borderColor));
-  $('borderCirc').style.color=cfg.borderColor;
-  $('borderColorPick').value=cfg.borderColor;
-  $('borderWidth').value=cfg.borderWidth; $('borderWidthVal').textContent=cfg.borderWidth+'px';
-  try{ localStorage.removeItem(BORDER_KEY); }catch(e){}
-  $('size').value=cfg.sizePct; $('sizeVal').textContent=cfg.sizePct+'%';
-  $('volBg').value=cfg.volBg; $('volBgVal').textContent=cfg.volBg+'%';
-  $('volMic').value=cfg.volMic; $('volMicVal').textContent=cfg.volMic+'%';
-  $('notes').value='';
+  syncDefaultsUI();
 
   // interface
   seek.value=0; seek.disabled=true;
