@@ -296,7 +296,7 @@ let bgImg = null, bgUrl = null, imgUrl = null;
 let imgStart = 0, imgElapsed = 0, imgRunning = false;
 let camStream = null, recorder = null, chunks = [];
 let recording = false, paused = false, finishing = false, seeking = false;
-let wakeLock = null, recStartedAt = 0, recPausedTotal = 0, pauseStartedAt = 0;
+let wakeLock = null, recStartedAt = 0, recPausedTotal = 0, pauseStartedAt = 0, recDurationMs = 0;
 let resultBlob = null, resultUrl = null, resultName = '';
 
 const ICON_REC   = '<circle cx="12" cy="12" r="6.5" fill="currentColor" stroke="none"/>';
@@ -925,12 +925,12 @@ async function startRec(){
   chunks=[];
   recorder.ondataavailable=ev=>{ if(ev.data.size) chunks.push(ev.data); };
   recorder.onstop=showResult;
+  recStartedAt=performance.now(); recPausedTotal=0; recDurationMs=0;
   recorder.start(1000);
   if(mode==='video') await bg.play();
   else if(mode==='image'){ imgStart=performance.now(); imgRunning=true; }
 
   recording=true; paused=false; finishing=false; document.body.classList.add('recording'); closeSheet();
-  recStartedAt=performance.now(); recPausedTotal=0;
   seek.disabled=true; btnPlay.disabled=true;
   btnStop.disabled=false; btnFinish.disabled=(mode!=='video');
   $('finishTxt').textContent='Completar';
@@ -967,6 +967,8 @@ btnStop.onclick=()=>stopRec();
 
 function stopRec(){
   if(!recording) return;
+  const nowStop=performance.now();
+  recDurationMs=Math.max(0,nowStop-recStartedAt-recPausedTotal-(paused?nowStop-pauseStartedAt:0));
   if(mode==='video') bg.pause();
   imgRunning=false;
   if(recorder&&recorder.state!=='inactive') recorder.stop();
@@ -981,12 +983,224 @@ function stopRec(){
 
 /* ---------------- resultado: compartilhar / baixar ---------------- */
 let resultFile=null;
-function showResult(){
+
+/* ---- duração no arquivo final ----
+   O MediaRecorder grava em fluxo, sem saber quando vai parar: no MP4 do
+   Chrome (fragmentado) os campos de duração do cabeçalho (mvhd/tkhd/mdhd)
+   saem zerados, e no WebM falta o elemento Duration. O vídeo toca inteiro,
+   mas galeria e TikTok leem o cabeçalho e enxergam só poucos segundos.
+   Correção: ao finalizar, escrever a duração medida nesses campos, só
+   mexendo nos bytes do cabeçalho — sem reencodar e sem carregar o vídeo
+   inteiro na memória (o resto do arquivo entra como fatia do Blob). */
+// duracao-inicio
+function mp4PatchMoov(u8,durSec){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  const boxes=[];
+  (function walk(start,end){
+    let off=start;
+    while(off+8<=end){
+      let size=dv.getUint32(off),header=8;
+      const type=String.fromCharCode(u8[off+4],u8[off+5],u8[off+6],u8[off+7]);
+      if(size===1){ size=Number(dv.getBigUint64(off+8)); header=16; }
+      else if(size===0){ size=end-off; }
+      if(size<header||off+size>end) break;
+      boxes.push({type,off,size,header});
+      if(['moov','trak','mdia','edts','mvex'].includes(type)) walk(off+header,off+size);
+      off+=size;
+    }
+  })(0,u8.length);
+  const mvhd=boxes.find(b=>b.type==='mvhd');
+  if(!mvhd) return 0;
+  const scaleOf=b=>{ const c=b.off+b.header,v=u8[c];
+    return dv.getUint32(c+(v===1?20:12)); };
+  const movieScale=scaleOf(mvhd)||1000;
+  let patched=0;
+  const setDur=(b,scale)=>{
+    const c=b.off+b.header,v=u8[c];
+    const val=Math.round(durSec*scale);
+    if(b.type==='tkhd'){ // duração na escala do filme, sem timescale próprio
+      if(v===1) dv.setBigUint64(c+28,BigInt(val)); else dv.setUint32(c+20,val);
+    }else if(v===1) dv.setBigUint64(c+24,BigInt(val));
+    else dv.setUint32(c+16,Math.min(val,0xFFFFFFFF));
+    patched++;
+  };
+  for(const b of boxes){
+    if(b.type==='mvhd') setDur(b,movieScale);
+    else if(b.type==='tkhd') setDur(b,movieScale);
+    else if(b.type==='mdhd') setDur(b,scaleOf(b)||movieScale);
+    else if(b.type==='elst'){ // só preenche duração de segmento zerada
+      const c=b.off+b.header,v=u8[c],n=dv.getUint32(c+4);
+      let e=c+8; const step=v===1?20:12;
+      for(let i=0;i<n&&e+step<=b.off+b.size;i++,e+=step){
+        const cur=v===1?Number(dv.getBigUint64(e)):dv.getUint32(e);
+        if(cur===0){ const val=Math.round(durSec*movieScale);
+          if(v===1) dv.setBigUint64(e,BigInt(val)); else dv.setUint32(e,val); }
+      }
+    }
+  }
+  return patched;
+}
+async function fixMp4Duration(blob,durMs){
+  let off=0;
+  for(let i=0;i<10000&&off+8<=blob.size;i++){
+    const head=new Uint8Array(await blob.slice(off,off+16).arrayBuffer());
+    const dv=new DataView(head.buffer);
+    let size=dv.getUint32(0);
+    const type=String.fromCharCode(head[4],head[5],head[6],head[7]);
+    if(size===1) size=Number(dv.getBigUint64(8));
+    else if(size===0) size=blob.size-off;
+    if(size<8) break;
+    if(type==='moov'){
+      if(size>64*1024*1024) return blob;
+      const moov=new Uint8Array(await blob.slice(off,off+size).arrayBuffer());
+      if(!mp4PatchMoov(moov,durMs/1000)) return blob;
+      return new Blob([blob.slice(0,off),moov,blob.slice(off+size)],{type:blob.type});
+    }
+    off+=size;
+  }
+  return blob;
+}
+function ebmlRead(u8,pos,end){
+  if(pos>=end) return null;
+  const first=u8[pos]; if(!first) return null;
+  let idLen=1; while(idLen<=4&&!(first&(0x80>>(idLen-1)))) idLen++;
+  if(idLen>4||pos+idLen>end) return null;
+  let id=0; for(let i=0;i<idLen;i++) id=id*256+u8[pos+i];
+  const sp=pos+idLen; if(sp>=end||!u8[sp]) return null;
+  let sizeLen=1; while(sizeLen<=8&&!(u8[sp]&(0x80>>(sizeLen-1)))) sizeLen++;
+  if(sizeLen>8||sp+sizeLen>end) return null;
+  let size=u8[sp]&(0xFF>>sizeLen),unknown=false;
+  for(let i=1;i<sizeLen;i++) size=size*256+u8[sp+i];
+  if(size===Math.pow(2,7*sizeLen)-1) unknown=true;
+  const contentStart=sp+sizeLen;
+  return {id,start:pos,size,sizeLen,sizeStart:sp,unknown,contentStart,
+    contentEnd:unknown?end:Math.min(end,contentStart+size)};
+}
+function ebmlEncodeSize(value,len){
+  const max=Math.pow(2,7*len)-2;
+  if(value>max) return null;
+  const out=new Uint8Array(len);
+  for(let i=len-1;i>=0;i--){ out[i]=value%256; value=Math.floor(value/256); }
+  out[0]|=(0x80>>(len-1));
+  return out;
+}
+async function fixWebmDuration(blob,durMs){
+  const headLen=Math.min(blob.size,1024*1024);
+  const u8=new Uint8Array(await blob.slice(0,headLen).arrayBuffer());
+  const dv=new DataView(u8.buffer);
+  const ebml=ebmlRead(u8,0,headLen);
+  if(!ebml||ebml.id!==0x1A45DFA3) return blob;
+  const seg=ebmlRead(u8,ebml.contentEnd,headLen);
+  if(!seg||seg.id!==0x18538067) return blob;
+  let info=null; const seekPositions=[];
+  let pos=seg.contentStart;
+  while(pos<headLen){
+    const el=ebmlRead(u8,pos,headLen);
+    if(!el) break;
+    if(el.id===0x1F43B675) break; // Cluster: cabeçalho acabou
+    if(el.id===0x1549A966) info=el;
+    if(el.id===0x114D9B74){ // SeekHead: posições podem precisar de ajuste
+      let p=el.contentStart;
+      while(p<el.contentEnd){
+        const seek=ebmlRead(u8,p,el.contentEnd); if(!seek) break;
+        if(seek.id===0x4DBB){
+          let q=seek.contentStart;
+          while(q<seek.contentEnd){
+            const f=ebmlRead(u8,q,seek.contentEnd); if(!f) break;
+            if(f.id===0x53AC&&!f.unknown){
+              let v=0; for(let i=f.contentStart;i<f.contentEnd;i++) v=v*256+u8[i];
+              seekPositions.push({field:f.contentStart,len:f.contentEnd-f.contentStart,value:v});
+            }
+            q=f.contentEnd;
+          }
+        }
+        p=seek.contentEnd;
+      }
+    }
+    if(el.unknown) break;
+    pos=el.contentEnd;
+  }
+  if(!info||info.unknown) return blob;
+  let scale=1000000,durEl=null;
+  pos=info.contentStart;
+  while(pos<info.contentEnd){
+    const el=ebmlRead(u8,pos,info.contentEnd); if(!el) break;
+    if(el.id===0x2AD7B1&&!el.unknown){
+      scale=0; for(let i=el.contentStart;i<el.contentEnd;i++) scale=scale*256+u8[i];
+      if(!scale) scale=1000000;
+    }
+    if(el.id===0x4489) durEl=el;
+    if(el.unknown) break;
+    pos=el.contentEnd;
+  }
+  const durVal=durMs*1000000/scale; // duração em unidades do TimestampScale
+  if(durEl&&!durEl.unknown){ // já existe: só sobrescreve o valor
+    const len=durEl.contentEnd-durEl.contentStart;
+    if(len===4) dv.setFloat32(durEl.contentStart,durVal);
+    else if(len===8) dv.setFloat64(durEl.contentStart,durVal);
+    else return blob;
+    return new Blob([u8,blob.slice(headLen)],{type:blob.type});
+  }
+  // Não existe: insere o elemento Duration no fim do Info e ajusta os
+  // tamanhos (Segment/Info) e as posições do SeekHead pelo deslocamento.
+  const durBytes=new Uint8Array(11);
+  durBytes[0]=0x44; durBytes[1]=0x89; durBytes[2]=0x88;
+  new DataView(durBytes.buffer).setFloat64(3,durVal);
+  const insertAt=info.contentEnd;
+  let infoSizeEnc=ebmlEncodeSize(info.size+durBytes.length,info.sizeLen);
+  let infoDelta=0;
+  if(!infoSizeEnc){ infoSizeEnc=ebmlEncodeSize(info.size+durBytes.length,info.sizeLen+1);
+    infoDelta=1; }
+  if(!infoSizeEnc) return blob;
+  let segSizeEnc=null,segDelta=0;
+  if(!seg.unknown){
+    const total=durBytes.length+infoDelta;
+    segSizeEnc=ebmlEncodeSize(seg.size+total,seg.sizeLen);
+    if(!segSizeEnc){ segSizeEnc=ebmlEncodeSize(seg.size+total,seg.sizeLen+1); segDelta=1; }
+    if(!segSizeEnc) return blob;
+  }
+  const parts=[]; let cursor=0;
+  const pushUntil=(until,extra)=>{ parts.push(u8.slice(cursor,until)); if(extra)parts.push(extra); };
+  if(segSizeEnc){ pushUntil(seg.sizeStart,segSizeEnc); cursor=seg.contentStart; }
+  pushUntil(info.sizeStart,infoSizeEnc); cursor=info.contentStart;
+  pushUntil(insertAt,durBytes); cursor=insertAt;
+  parts.push(u8.slice(cursor));
+  const totalLen=parts.reduce((a,b)=>a+b.length,0);
+  const out=new Uint8Array(totalLen);
+  let o=0; for(const part of parts){ out.set(part,o); o+=part.length; }
+  for(const sp of seekPositions){
+    const targetAbs=seg.contentStart+sp.value;
+    let shift=0;
+    if(targetAbs>insertAt) shift=durBytes.length+infoDelta;
+    else if(targetAbs>=info.contentStart) shift=infoDelta;
+    if(!shift) continue;
+    const newVal=sp.value+shift;
+    if(newVal>=Math.pow(256,sp.len)) return blob;
+    let fieldAt=sp.field;
+    if(fieldAt>=seg.contentStart) fieldAt+=segDelta;
+    if(fieldAt>=info.contentStart+segDelta) fieldAt+=infoDelta;
+    if(fieldAt>=insertAt+segDelta+infoDelta) fieldAt+=durBytes.length;
+    let v=newVal;
+    for(let i=sp.len-1;i>=0;i--){ out[fieldAt+i]=v%256; v=Math.floor(v/256); }
+  }
+  return new Blob([out,blob.slice(headLen)],{type:blob.type});
+}
+async function fixRecordedDuration(blob,type,durMs){
+  if(!durMs||durMs<100) return blob;
+  try{
+    if(type.includes('mp4')) return await fixMp4Duration(blob,durMs);
+    if(type.includes('webm')) return await fixWebmDuration(blob,durMs);
+  }catch(e){ /* se algo der errado, entrega o arquivo como gravado */ }
+  return blob;
+}
+// duracao-fim
+
+async function showResult(){
   // MIME base, sem ";codecs=...": com o parâmetro de codec o Android recusa o
   // arquivo no navigator.share/canShare e o app caía para Downloads.
   const type=(recorder.mimeType||'video/webm').split(';')[0];
   const ext=type.includes('mp4')?'mp4':'webm';
-  resultBlob=new Blob(chunks,{type});
+  resultBlob=await fixRecordedDuration(new Blob(chunks,{type}),type,recDurationMs);
   if(resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl=URL.createObjectURL(resultBlob);
   resultName='rostonocanto-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.'+ext;

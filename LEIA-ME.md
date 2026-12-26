@@ -1,4 +1,4 @@
-# RostoNoCanto v8.2 — Narre por cima do seu vídeo
+# RostoNoCanto v8.3 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,17 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.3
+
+- **Duração do vídeo gravado corrigida**: antes, um vídeo de minutos
+  aparecia na galeria como **0:03** e o TikTok só reconhecia 3 segundos ao
+  subir (o vídeo tocava inteiro no play, mas o cabeçalho do arquivo dizia
+  outra coisa — o Chrome grava em fluxo e deixa a duração zerada/ausente
+  nos metadados). Agora, ao finalizar a gravação, o app escreve a duração
+  real (medida durante a gravação, descontando pausas) no cabeçalho do
+  arquivo — MP4 ou WebM — sem reencodar nada e sem perda de qualidade.
+  Vale para gravações novas; os vídeos já gravados continuam como estão.
 
 ## O que mudou na v8.2
 
