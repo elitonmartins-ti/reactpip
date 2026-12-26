@@ -1,4 +1,4 @@
-# ReactPIP v4 — Narre por cima do seu vídeo
+# RostoNoCanto v5 — Narre por cima do seu vídeo
 
 Vídeo já editado ao fundo em tela cheia + seu rosto ao vivo no canto
 (círculo, arredondado ou quadrado), para gravar a narração e postar no TikTok.
@@ -14,14 +14,14 @@ Opções gratuitas (sem depender de créditos):
 
 1. **Cloudflare Pages** — dash.cloudflare.com → Workers & Pages → Create →
    Pages → Upload assets → arraste esta pasta (ou o ZIP). Gera um endereço
-   `https://reactpip.pages.dev` (ou parecido).
+   `https://rostonocanto.pages.dev` (ou parecido).
 2. **GitHub Pages** — crie um repositório, suba os arquivos desta pasta e
    ative Settings → Pages → Branch `main`.
 3. **Netlify Drop** — app.netlify.com/drop e arraste a pasta (foi o que você
    usou; consome os créditos da conta).
 
 Depois de abrir o endereço https no Chrome do celular:
-menu ⋮ → **Instalar app** (ou toque no botão de instalar no topo do ReactPIP).
+menu ⋮ → **Instalar app** (ou toque no botão de instalar no topo do RostoNoCanto).
 Ele ganha ícone na tela inicial, abre em tela cheia e o cache offline passa a
 funcionar. A partir daí, não precisa mais abrir o site.
 
@@ -35,6 +35,23 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v5 (RostoNoCanto)
+
+- **Novo nome e logo**: ReactPIP vira **RostoNoCanto**.
+- **Botões sem gradiente**: salmão sólido, ciano só como acento.
+- **Botão Borda** na barra lateral: abre a escolha da cor da borda do rosto.
+- **Menu de ajustes bem mais transparente e sem blur**: dá para ver o vídeo
+  atrás e continuar selecionando as opções.
+- **Escolha de microfone** nos ajustes (a escolha fica salva).
+- **Compartilhar corrigido**: abre a folha de compartilhamento do Android;
+  baixar vira só o plano B quando o navegador não compartilha arquivo.
+- **Áudio da narração revisado**: 48 kHz, 192 kbps, sem redução de ruído nem
+  ganho automático achatando a voz, limitador mais suave.
+
+> Se o app já estava instalado com o nome antigo, abra pelo link, feche e
+> abra de novo para atualizar; se o nome/ícone não trocarem, desinstale o
+> atalho antigo e instale de novo pelo link.
 
 ## O que mudou na v4
 

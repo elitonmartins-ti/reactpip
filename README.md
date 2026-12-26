@@ -1,4 +1,4 @@
-# ReactPIP
+# RostoNoCanto
 
 Narre por cima do vídeo já editado com seu rosto no canto — sem fundo verde, sem outro editor.
 
@@ -14,6 +14,7 @@ PWA em HTML/CSS/JavaScript puro: escolha o vídeo, posicione o rosto (círculo, 
 
 ## Versões
 
+- **v5 (RostoNoCanto)** — o app muda de nome e logo (antes ReactPIP): rosto em círculo no canto sobre a tela do vídeo, com marca de canto em salmão. Botões sem gradiente (salmão sólido, ciano de acento); botão **Borda** na barra lateral abre a escolha da cor da borda do rosto; menu de ajustes bem mais transparente e sem blur, para ver o vídeo atrás; seletor de microfone nos ajustes (lembra a escolha); **Compartilhar** corrigido (abre a folha de compartilhamento do Android em vez de salvar em Downloads); áudio de narração revisado (48 kHz, 192 kbps, sem redução de ruído/ganho automático achatando a voz, limitador mais suave).
 - **v4** — paleta do TikTok (preto, ciano `#25F4EE` e rosa `#FE2C55`) no lugar do amarelo; medidor do microfone clicável abre o ajuste de volume da voz; menu de ajustes translúcido (fundo e botões) com blur; prévia sempre em 9:16 sem esticar o vídeo; rosto nasce no canto inferior esquerdo, acima da legenda do TikTok; voz padrão em 200% com limitador para não estourar.
 - **v3** — visual preto e amarelo estilo editor do TikTok: vídeo em tela cheia, botões transparentes sobre o vídeo, ajustes atrás da engrenagem, guia do TikTok na barra lateral.
 - **v2** — botão limpar, logo, PWA instalável, contagem 3s, ducking automático, guia do TikTok, tela de resultado com compartilhar.

@@ -1,19 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141414"/><stop offset="1" stop-color="#000000"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#25F4EE"/><stop offset="1" stop-color="#FE2C55"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="#000000"/>
   <!-- tela do vídeo ao fundo -->
-  <rect x="146" y="64" width="220" height="384" rx="34" fill="none" stroke="#464646" stroke-width="14"/>
-  <!-- play do vídeo de fundo, gradiente ciano -> rosa (paleta TikTok) -->
-  <path d="M228 196 L316 256 L228 316 Z" fill="url(#accent)"/>
+  <rect x="150" y="56" width="228" height="400" rx="36" fill="none" stroke="#4a4a4a" stroke-width="14"/>
+  <!-- play do vídeo de fundo, ciano sólido (paleta TikTok) -->
+  <path d="M236 192 L330 256 L236 320 Z" fill="#25F4EE"/>
+  <!-- marca de canto em salmão, abraçando o rosto no canto inferior esquerdo -->
+  <path d="M52 300 L52 428 Q52 460 84 460 L212 460" fill="none" stroke="#FE2C55" stroke-width="18" stroke-linecap="round"/>
   <!-- círculo do rosto, canto inferior esquerdo -->
-  <circle cx="158" cy="372" r="86" fill="#101010" stroke="#ffffff" stroke-width="12"/>
-  <circle cx="158" cy="344" r="30" fill="#25F4EE"/>
-  <path d="M104 424c10-34 34-50 54-50s44 16 54 50" fill="#FE2C55"/>
+  <circle cx="158" cy="366" r="82" fill="#101010" stroke="#ffffff" stroke-width="12"/>
+  <circle cx="158" cy="340" r="29" fill="#FE2C55"/>
+  <path d="M106 420c10-33 32-48 52-48s42 15 52 48" fill="#25F4EE"/>
 </svg>

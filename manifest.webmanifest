@@ -11,10 +11,10 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "ReactPIP — Narre por cima do vídeo",
+  "name": "RostoNoCanto — Narre por cima do vídeo",
   "orientation": "portrait",
   "scope": "./",
-  "short_name": "ReactPIP",
+  "short_name": "RostoNoCanto",
   "start_url": "./index.html",
   "theme_color": "#000000"
 }
