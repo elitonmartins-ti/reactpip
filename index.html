@@ -243,7 +243,7 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
   <h3>Áudio</h3>
   <div class="sheetrow"><span class="lbl">Vídeo</span><input type="range" id="volBg" min="0" max="200" value="100" aria-label="Volume do vídeo"><span class="time" id="volBgVal">100%</span></div>
   <div class="sheetrow"><span class="lbl">Microfone</span><select id="micSelect" aria-label="Escolher o microfone"><option value="">Padrão do aparelho</option></select></div>
-  <div class="sheetrow" id="volMicRow"><span class="lbl">Voz</span><input type="range" id="volMic" min="0" max="300" value="200" aria-label="Volume da voz"><span class="time" id="volMicVal">200%</span></div>
+  <div class="sheetrow" id="volMicRow"><span class="lbl">Voz</span><input type="range" id="volMic" min="0" max="300" value="130" aria-label="Volume da voz"><span class="time" id="volMicVal">130%</span></div>
   <div class="chips">
     <button class="chip on" id="duckChip">Baixar vídeo ao falar</button>
     <button class="chip on" id="countChip">Contagem 3s</button>
@@ -284,7 +284,7 @@ const btnRec = $('rec'), btnStop = $('stop'), btnFinish = $('finish'), btnPlay =
 
 const DEFAULTS = { shape:'circle', border:true, borderColor:'#ffffff', borderWidth:5, sizePct:30,
   fit:'contain', guide:false, countdown:true, duck:true, mirror:true,
-  fromCurrent:false, quality:1080, volBg:100, volMic:200, blurBg:false };
+  fromCurrent:false, quality:1080, volBg:100, volMic:130, blurBg:false };
 let cfg = { ...DEFAULTS };
 let W = 1080, H = 1920;
 const margin = () => Math.round(W * 0.037);
@@ -547,7 +547,7 @@ document.addEventListener('pointerdown',()=>{ if(ac&&ac.state==='suspended') ac.
 const MIC_KEY='rostonocanto-mic-id';
 function micConstraints(){
   // Narração: 48 kHz, sem redução de ruído nem ganho automático (achatam a voz e
-  // brigam com o volume de 200% + limitador). Eco ligado p/ o som do vídeo que
+  // brigam com o volume da voz + limitador). Eco ligado p/ o som do vídeo que
   // sai no alto-falante não voltar pelo microfone.
   const c={echoCancellation:true,noiseSuppression:false,autoGainControl:false,
     sampleRate:{ideal:48000},channelCount:{ideal:1}};
@@ -619,10 +619,12 @@ async function initAudio(){
     try{ ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000,latencyHint:'interactive'}); }
     catch(e){ ac=new (window.AudioContext||window.webkitAudioContext)(); }
     dest=ac.createMediaStreamDestination();
-    // Limitador no mix gravado: segura os picos da voz em 200% sem estourar/clipar.
+    // Limitador no mix gravado (voz + fundo): teto firme p/ os picos não
+    // estourarem nem depois da reencodificação do TikTok. Só atua acima de
+    // -3 dB, então o fundo em 100% mantém o volume (só os picos são aparados).
     limiter=ac.createDynamicsCompressor();
-    limiter.threshold.value=-3; limiter.knee.value=12; limiter.ratio.value=8;
-    limiter.attack.value=0.003; limiter.release.value=0.25;
+    limiter.threshold.value=-3; limiter.knee.value=4; limiter.ratio.value=16;
+    limiter.attack.value=0.001; limiter.release.value=0.25;
     limiter.connect(dest);
     bgGain=ac.createGain();
     ac.createMediaElementSource(bg).connect(bgGain);

@@ -1,4 +1,4 @@
-# RostoNoCanto v8.3 — Narre por cima do seu vídeo
+# RostoNoCanto v8.4 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -37,6 +37,18 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
 
+## O que mudou na v8.4
+
+- **Voz sem estourar**: o padrão do volume da voz (microfone) agora é
+  **130%** (antes 200%) e o limitador da gravação ficou mais firme. A
+  análise do vídeo postado no TikTok mostrou a voz batendo no teto em 44%
+  do tempo — era o ganho alto demais, não a voz. O volume do vídeo de
+  fundo **continua 100%** e o "baixar vídeo ao falar" também não mudou: a
+  voz já gravada no vídeo de fundo fica no mesmo volume de antes. Como o
+  TikTok normaliza o volume na reprodução, a narração continua chegando no
+  mesmo volume para quem assiste, só que limpa. Quem grava longe do
+  microfone pode subir o slider da voz até 300% nos ajustes.
+
 ## O que mudou na v8.3
 
 - **Duração do vídeo gravado corrigida**: antes, um vídeo de minutos
@@ -69,7 +81,7 @@ funcionar. A partir daí, não precisa mais abrir o site.
 ## O que mudou na v8.1
 
 - **Botão Restaurar padrão** no topo do menu de ajustes: volta **todas** as
-  configurações ao padrão de fábrica — volumes (vídeo 100%, voz 200%),
+  configurações ao padrão de fábrica — volumes (vídeo 100%, voz 130%),
   baixar-ao-falar, contagem 3s, espelho, qualidade 1080×1920, formato,
   posição e tamanho do rosto (canto inferior esquerdo, acima da legenda),
   borda desligada, fundo do rosto normal, fundo inteiro, som do fundo
