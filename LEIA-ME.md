@@ -1,4 +1,4 @@
-# RostoNoCanto v8.1 — Narre por cima do seu vídeo
+# RostoNoCanto v8.2 — Narre por cima do seu vídeo
 
 Vídeo ou imagem ao fundo em tela cheia +
 seu rosto ao vivo no canto (círculo, arredondado ou quadrado), para gravar
@@ -36,6 +36,24 @@ funcionar. A partir daí, não precisa mais abrir o site.
 - `manifest.webmanifest` + `sw.js` — instalação como app e uso offline.
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — ícones do app.
 - `logo.svg` / `logo.png` — logotipo/símbolo (vetor e imagem).
+
+## O que mudou na v8.2
+
+- **Texto da tela inicial livre**: "Escolha um vídeo ou imagem e narre com
+  seu rosto no canto" não fica mais escondido atrás dos botões laterais
+  (margem do conteúdo central ajustada). Com o menu de ajustes aberto, a
+  barra lateral e a barra inferior somem de trás da folha — nada fica
+  cortado atrás das opções.
+- **Fundo desfocado carregando direito**: a lib de segmentação agora é
+  pré-carregada em segundo plano ao abrir o app (sem travar a abertura; em
+  economia de dados/rede lenta, só baixa quando você ligar o efeito), com
+  versão fixada, duas fontes (jsDelivr e unpkg) e retentativas automáticas.
+  O cache offline também não guarda mais resposta de erro da lib. Depois da
+  primeira carga, continua funcionando offline.
+- **Padrão novo ao abrir**: rosto em **círculo**, com **borda branca de
+  5px** ligada (arredondado e quadrado continuam nas opções). Quem já tinha
+  preferência de borda salva continua com ela; **Limpar** e **Restaurar
+  padrão** voltam a esse padrão.
 
 ## O que mudou na v8.1
 

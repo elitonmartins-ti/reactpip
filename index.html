@@ -28,13 +28,14 @@ canvas{width:100%;height:100%;background:#000;touch-action:none;display:block}
 /* tela inicial translúcida e deslocada p/ cima: o rosto já aparece no canto
    inferior esquerdo ao abrir o app, sem cobrir textos/botões; dá p/ arrastar */
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;text-align:center;
-padding:calc(84px + env(safe-area-inset-top)) 28px 28px;pointer-events:none;
+/* margem direita larga: texto/botões centrais nunca ficam sob a barra lateral */
+padding:calc(84px + env(safe-area-inset-top)) 92px 28px 20px;pointer-events:none;
 background:radial-gradient(70% 45% at 22% 28%,rgba(37,244,238,.20) 0%,transparent 62%),radial-gradient(70% 45% at 80% 38%,rgba(254,44,85,.22) 0%,transparent 62%),rgba(0,0,0,.45)}
 #empty img{width:88px;height:88px;border-radius:24px}
-#empty h2{margin:6px 0 0;font-size:23px;line-height:1.2}
+#empty h2{margin:6px 0 0;font-size:min(23px,6vw);line-height:1.2;width:100%}
 #empty h2 span{color:var(--cyan)}
-#empty p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;max-width:290px}
-#empty .cta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+#empty p{margin:0;color:var(--muted);font-size:14px;line-height:1.5;max-width:min(290px,100%)}
+#empty .cta{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto;max-width:100%}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:800;color:var(--cyan);
 text-shadow:5px 5px 0 var(--pink),0 8px 34px rgba(0,0,0,.8);pointer-events:none;z-index:6}
 #recdot{position:absolute;top:calc(64px + env(safe-area-inset-top));left:14px;display:none;align-items:center;gap:7px;background:rgba(0,0,0,.6);
@@ -67,7 +68,10 @@ display:flex;align-items:center;justify-content:center;flex:none}
 .glassbtn.on{background:var(--pink);color:#fff}
 
 /* barra lateral estilo TikTok */
-#rail{position:fixed;right:12px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:16px;align-items:center}
+#rail{position:fixed;right:12px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:16px;align-items:center;transition:opacity .25s}
+/* com os ajustes abertos, barra lateral e barra inferior somem de trás da folha
+   translúcida (nada fica cortado/fantasma atrás das opções) */
+body.sheet-open #rail,body.sheet-open #bottom{opacity:0;pointer-events:none}
 .railbtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font-size:10.5px;font-weight:600;
 text-shadow:0 2px 8px #000;padding:0}
 .railbtn .circ{width:48px;height:48px;border-radius:50%;background:var(--glass);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
@@ -76,7 +80,7 @@ text-shadow:0 2px 8px #000;padding:0}
 
 /* barra inferior */
 #bottom{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:26px 16px calc(14px + env(safe-area-inset-bottom));
-background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);display:flex;flex-direction:column;gap:12px}
+background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);display:flex;flex-direction:column;gap:12px;transition:opacity .25s}
 .row{display:flex;align-items:center;gap:9px}
 .time{font-size:11.5px;color:var(--muted);min-width:34px;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
 input[type=range]{-webkit-appearance:none;appearance:none;height:5px;border-radius:5px;background:rgba(255,255,255,.32);outline:none;flex:1;min-width:0}
@@ -110,7 +114,7 @@ max-height:78dvh;overflow-y:auto;box-shadow:0 -12px 40px rgba(0,0,0,.7)}
 .chip.on{background:var(--pink);color:#fff;border-color:transparent}
 #restoreBtn{background:var(--pink);color:#fff;border-color:transparent;font-weight:800}
 .swatches{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.swcustom{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 4px #000}
+.swcustom{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}
 input[type=color]{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.45);padding:0;background:none;cursor:pointer}
 input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
 input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
@@ -201,10 +205,10 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
   </div>
   <h3>Formato do rosto</h3>
   <div class="chips" id="shapeChips">
-    <button class="chip" data-shape="circle">● Círculo</button>
-    <button class="chip on" data-shape="rounded">▢ Arredondado</button>
+    <button class="chip on" data-shape="circle">● Círculo</button>
+    <button class="chip" data-shape="rounded">▢ Arredondado</button>
     <button class="chip" data-shape="square">■ Quadrado</button>
-    <button class="chip" id="borderChip">Borda</button>
+    <button class="chip on" id="borderChip">Borda</button>
     <button class="chip" id="fitChip">Fundo: inteiro</button>
   </div>
   <div class="sheetrow"><span class="lbl">Fundo do rosto</span>
@@ -233,9 +237,9 @@ transition:.25s;z-index:30;max-width:90vw;text-align:center}
     </div></div>
   <div class="sheetrow" id="borderWidthRow"><span class="lbl">Espessura</span>
     <button class="stepbtn" id="borderMinus" type="button" aria-label="Borda mais fina">−</button>
-    <input type="range" id="borderWidth" min="2" max="28" value="8" aria-label="Espessura da borda">
+    <input type="range" id="borderWidth" min="2" max="28" value="5" aria-label="Espessura da borda">
     <button class="stepbtn" id="borderPlus" type="button" aria-label="Borda mais grossa">+</button>
-    <span class="time" id="borderWidthVal" style="text-align:right">8px</span></div>
+    <span class="time" id="borderWidthVal" style="text-align:right">5px</span></div>
   <h3>Áudio</h3>
   <div class="sheetrow"><span class="lbl">Vídeo</span><input type="range" id="volBg" min="0" max="200" value="100" aria-label="Volume do vídeo"><span class="time" id="volBgVal">100%</span></div>
   <div class="sheetrow"><span class="lbl">Microfone</span><select id="micSelect" aria-label="Escolher o microfone"><option value="">Padrão do aparelho</option></select></div>
@@ -278,7 +282,7 @@ const bg = $('bg'), cam = $('cam');
 const statusEl = $('status'), seek = $('seek'), tcur = $('tcur'), tdur = $('tdur');
 const btnRec = $('rec'), btnStop = $('stop'), btnFinish = $('finish'), btnPlay = $('play');
 
-const DEFAULTS = { shape:'rounded', border:false, borderColor:'#ffffff', borderWidth:8, sizePct:30,
+const DEFAULTS = { shape:'circle', border:true, borderColor:'#ffffff', borderWidth:5, sizePct:30,
   fit:'contain', guide:false, countdown:true, duck:true, mirror:true,
   fromCurrent:false, quality:1080, volBg:100, volMic:200, blurBg:false };
 let cfg = { ...DEFAULTS };
@@ -660,43 +664,92 @@ function applyDucking(){
 
 
 /* ---------------- fundo do rosto desfocado (estilo Meet) ----------------
-   Segmentação de pessoa (MediaPipe Selfie Segmentation) carregada sob demanda
-   do CDN na primeira vez que liga; o service worker guarda os arquivos, então
-   nas próximas vezes funciona até offline. Sem internet na 1ª vez (ou se a
-   lib falhar), avisa e mantém o fundo normal. A máscara é reaproveitada entre
-   quadros e a segmentação roda limitada (~14x/s) para não pesar no celular. */
-const SEG_CDN='https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/';
-let seg=null, segMask=null, segBusy=false, segLoading=false, segLastSend=0;
+   Segmentação de pessoa (MediaPipe Selfie Segmentation). A lib é pré-carregada
+   em segundo plano ao abrir o app (sem travar a tela inicial), para já estar
+   pronta quando a pessoa ligar o desfoque; o service worker guarda os
+   arquivos, então nas próximas vezes funciona até offline. Versão fixada e
+   duas fontes (jsDelivr e unpkg): se uma falhar, tenta a outra e também o
+   outro modelo, com tempo limite por tentativa — uma fonte só, sem versão e
+   sem retentativa era o que fazia o desfoque não carregar mesmo com internet.
+   A máscara é reaproveitada entre quadros e a segmentação roda limitada
+   (~14x/s) para não pesar no celular. */
+const SEG_SOURCES=[
+  'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/',
+  'https://unpkg.com/@mediapipe/selfie_segmentation@0.1.1675465747/'
+];
+let seg=null, segMask=null, segBusy=false, segLastSend=0;
+let segReady=false, segPromise=null, segFailures=0;
 const personCanvas=document.createElement('canvas');
+function withTimeout(p,ms){
+  return Promise.race([p,new Promise((_,fail)=>
+    setTimeout(()=>fail(new Error('tempo esgotado')),ms))]);
+}
 function loadScript(src){
-  return new Promise((ok,fail)=>{
+  return withTimeout(new Promise((ok,fail)=>{
     const el=document.createElement('script');
-    el.src=src; el.onload=ok; el.onerror=fail;
+    el.src=src; el.crossOrigin='anonymous';
+    el.onload=ok;
+    el.onerror=()=>{ el.remove(); fail(new Error('script não carregou')); };
     document.head.appendChild(el);
-  });
+  }),20000);
+}
+async function trySegSource(base,modelSelection){
+  if(!window.SelfieSegmentation) await loadScript(base+'selfie_segmentation.js');
+  const s=new SelfieSegmentation({locateFile:f=>base+f});
+  try{
+    s.setOptions({modelSelection});
+    s.onResults(r=>{ segMask=r.segmentationMask; segFailures=0; });
+    await withTimeout(s.initialize(),30000);
+    // confirma com um quadro de verdade: inicializar sem conseguir processar
+    // (ex.: GPU do aparelho) também conta como falha e cai para a próxima fonte
+    if(camStream&&cam.readyState>=2) await withTimeout(s.send({image:cam}),15000);
+  }catch(e){
+    try{ await withTimeout(Promise.resolve(s.close?.()),3000); }catch(_){}
+    throw e;
+  }
+  return s;
+}
+function loadSeg(){
+  if(segReady&&seg) return Promise.resolve(true);
+  if(segPromise) return segPromise;
+  segPromise=(async()=>{
+    const attempts=[[SEG_SOURCES[0],1],[SEG_SOURCES[1],1],[SEG_SOURCES[0],0]];
+    let lastErr=null;
+    for(const [base,model] of attempts){
+      try{
+        seg=await trySegSource(base,model);
+        segReady=true;
+        return true;
+      }catch(e){
+        lastErr=e; segMask=null;
+        try{ await withTimeout(Promise.resolve(seg?.close?.()),3000); }catch(_){}
+        seg=null;
+      }
+    }
+    console.warn('RostoNoCanto: desfoque não carregou',lastErr);
+    return false;
+  })();
+  return segPromise.finally(()=>{ segPromise=null; });
 }
 async function enableBlur(){
-  if(seg) return true;
-  if(segLoading) return false;
-  segLoading=true;
+  if(segReady&&seg) return true;
   toast('Carregando o desfoque do fundo…');
-  try{
-    if(!window.SelfieSegmentation) await loadScript(SEG_CDN+'selfie_segmentation.js');
-    seg=new SelfieSegmentation({locateFile:f=>SEG_CDN+f});
-    seg.setOptions({modelSelection:1});   // modelo leve/rápido
-    seg.onResults(r=>{ segMask=r.segmentationMask; });
-    if(typeof seg.initialize==='function') await seg.initialize();
-    segLoading=false;
-    return true;
-  }catch(e){
-    seg=null; segMask=null; segLoading=false;
-    return false;
-  }
+  return loadSeg();
+}
+function preloadBlur(){
+  // Silencioso e sem pressa: não baixa ~6 MB em economia de dados/rede lenta,
+  // nem compete com uma gravação em andamento.
+  const c=navigator.connection;
+  if(document.hidden||recording||!navigator.onLine) return;
+  if(c&&(c.saveData||/2g/.test(c.effectiveType||''))) return;
+  loadSeg();
 }
 function blurFailed(){
-  cfg.blurBg=false; segMask=null;
+  cfg.blurBg=false; segMask=null; segReady=false;
+  try{ seg?.close?.(); }catch(e){}
+  seg=null;
   $('blurOffChip').classList.add('on'); $('blurOnChip').classList.remove('on');
-  toast('Não consegui carregar o desfoque (precisa de internet na primeira vez). Fundo normal mantido.');
+  toast('Não consegui ligar o desfoque agora. Toque em Desfocado para tentar de novo.');
 }
 function maybeSendSeg(){
   const now=performance.now();
@@ -704,7 +757,9 @@ function maybeSendSeg(){
   segBusy=true; segLastSend=now;
   seg.send({image:cam})
     .then(()=>{ segBusy=false; })
-    .catch(()=>{ segBusy=false; if(cfg.blurBg) blurFailed(); });
+    .catch(()=>{ segBusy=false;
+      // um quadro falho não desliga o efeito; só desiste se falhar seguido
+      if(cfg.blurBg&&++segFailures>=6) blurFailed(); });
 }
 function drawCoverTo(c2,src,sw0,sh0,x,y,w,h,mirror){
   if(!sw0||!sh0) return;
@@ -971,7 +1026,7 @@ function syncDefaultsUI(){
   W=1080; H=1920; canvas.width=W; canvas.height=H;
   snapCorner('bl');
   document.querySelectorAll('#shapeChips [data-shape]').forEach(x=>x.classList.toggle('on',x.dataset.shape===cfg.shape));
-  $('borderChip').classList.remove('on');
+  $('borderChip').classList.toggle('on',cfg.border);
   $('fitChip').textContent='Fundo: inteiro'; $('fitChip').classList.remove('on');
   $('guideBtn').classList.remove('on');
   bgMuted=false; updateMuteUI(); duckFactor=1;
@@ -1037,8 +1092,8 @@ $('clearBtn').onclick=()=>clearAll(true);
 
 
 /* ---------------- folha de ajustes (engrenagem) ---------------- */
-function openSheet(){ $('sheet').classList.add('open'); $('scrim').classList.add('open'); refreshMicList(); }
-function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').classList.remove('open'); }
+function openSheet(){ $('sheet').classList.add('open'); $('scrim').classList.add('open'); document.body.classList.add('sheet-open'); refreshMicList(); }
+function closeSheet(){ $('sheet').classList.remove('open'); $('scrim').classList.remove('open'); document.body.classList.remove('sheet-open'); }
 $('gearBtn').onclick=openSheet;
 $('scrim').onclick=closeSheet;
 function openSheetAt(rowId){
@@ -1063,6 +1118,12 @@ $('installBtn').onclick=async()=>{
   installPrompt=null; $('installBtn').style.display='none';
 };
 ensurePreview();   // medidor do microfone funcionando desde que entra no app
+// pré-carrega o desfoque em segundo plano, sem travar a abertura, para já
+// estar pronto quando a pessoa ligar o efeito
+setTimeout(()=>{
+  if(window.requestIdleCallback) requestIdleCallback(preloadBlur,{timeout:4000});
+  else preloadBlur();
+},3500);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
